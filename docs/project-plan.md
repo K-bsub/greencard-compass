@@ -1,7 +1,7 @@
 # Project Plan: GreenCard Compass
 
-**Last Updated:** February 2026
-**Status:** Phase 1 - In Progress
+**Last Updated:** March 2026
+**Status:** Phase 1 - Complete (except Streamlit Community Cloud deploy, deferred to Phase 3)
 
 ---
 
@@ -12,14 +12,14 @@
 **Goal:** Working dataset + simplest viable prediction
 
 **Tasks:**
-- [ ] Repo setup and documentation scaffolding
-- [ ] Write DOS HTML bulletin scraper (`src/pipeline/scrape_bulletin.py`)
-- [ ] Write DOS PDF bulletin parser for pre-2015 data (`src/pipeline/parse_pdf_bulletin.py`)
-- [ ] Validate and clean full dataset back to FY1992
-- [ ] Build `data/processed/bulletin_timeseries.csv`
-- [ ] Implement rolling OLS baseline model (`src/models/baseline_ols.py`)
-- [ ] Basic Streamlit app: input priority date -> historical chart + rolling average forecast
-- [ ] Deploy to Streamlit Community Cloud
+- [x] Repo setup and documentation scaffolding
+- [x] Write DOS HTML bulletin scraper (`src/pipeline/scrape_bulletin.py`)
+- [x] Write DOS PDF bulletin parser for pre-2015 data (`src/pipeline/parse_pdf_bulletin.py`)
+- [x] Validate and clean full dataset (FY2015–FY2026; 8,365 rows, 14 categories, 5 countries)
+- [x] Build `data/processed/bulletin_timeseries.csv`
+- [x] Implement rolling OLS baseline model (`src/models/baseline_ols.py`)
+- [x] Basic Streamlit app: Historical Trends + Priority Date Predictor pages
+- [ ] Deploy to Streamlit Community Cloud *(deferred to Phase 3)*
 
 **Success criteria:** App is live; shows accurate historical chart for any category/country; provides rolling average forecast with documented limitations.
 
