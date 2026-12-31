@@ -79,26 +79,19 @@ the daily run after 60 days without any commit, and you can turn it on again in 
 
 ---
 
-### 2. USCIS - I-485 Pending Inventory Reports
+### 2. USCIS - Pending employment green card applications
 
-| Attribute | Value |
+| | |
 |---|---|
 | Publisher | US Citizenship and Immigration Services (USCIS) |
-| URL | https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data |
-| Coverage | FY2015-present (quarterly, with some gaps) |
-| Format | Excel (.xlsx) |
-| Update frequency | Quarterly (1-3 month lag) |
-| License | US government public domain |
-| Access method | Manual download + automated where possible |
+| URL | https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data (search for "eb inventory") |
+| What it says | How many people wait inside the United States, by category, country and month of the priority date |
+| Saved in | `data/processed/inventory.csv`, by `src/pipeline/inventory.py`. The list of reports is `data/raw/uscis_i485_inventory/reports.csv`. |
+| History | 52 reports: May 2012 to October 2019, and February 2024 to now. We found none in between. |
+| Delay | 3 weeks to 5 months |
 
-**Contents:**
-- Count of pending I-485 adjustment of status applications
-- Broken down by preference category and country of chargeability
-- Priority date cohort breakdown (how many applications are ahead of each cutoff date)
-
-**Notes:**
-- This is the strongest demand-side signal in the model
-- Data availability before FY2015 is limited; earlier quarters may not be broken down by country/category
+It leaves out people who apply at a consulate, people who can't apply yet, and all family
+categories. USCIS hides numbers from 1 to 10. We count each as 5.
 
 ---
 
@@ -159,63 +152,29 @@ the daily run after 60 days without any commit, and you can turn it on again in 
 
 ## Context / Feature Data Sources
 
-### 6. Federal Reserve Economic Data (FRED)
+### 6. ALFRED - Unemployment and economic growth
 
-| Attribute | Value |
+| | |
 |---|---|
 | Publisher | Federal Reserve Bank of St. Louis |
-| URL | https://fred.stlouisfed.org |
-| API | https://fred.stlouisfed.org/docs/api/fred/ |
-| Python library | `fredapi` (pip install fredapi) |
-| License | Publicly available; free API key required |
-| Access method | `fredapi` Python library |
-
-**Series used:**
-
-| FRED Series ID | Description | Frequency |
-|---|---|---|
-| UNRATE | Civilian unemployment rate (%) | Monthly |
-| A191RL1Q225SBEA | Real GDP growth rate (QoQ, %) | Quarterly |
-| USREC | US recession indicator (NBER dates) | Monthly |
+| URL | https://alfred.stlouisfed.org |
+| What it says | Every version of the unemployment rate (UNRATE) and real GDP (GDPC1), with the day it came out |
+| Saved in | `data/processed/economy.csv`, by `src/pipeline/economy.py`. No key is needed. |
+| History | January 1992 to now, one row for each month |
 
 ---
 
-### 7. Political Context - Manual CSV
+### 7. Visa limits, politics and pauses
 
-| Attribute | Value |
-|---|---|
-| Source | Compiled from Wikipedia, Ballotpedia, Congress.gov, Federal Register |
-| File | `data/raw/political_context/political_context.csv` |
-| Coverage | January 1992-present (monthly) |
-| Format | CSV |
-| Access method | Manual curation |
+Both files were made by hand, and each line names its source.
 
-**Schema:**
+| File | What it says | Source |
+|---|---|---|
+| `data/raw/visa_limits.csv` | Employment visas in each fiscal year since 2016, and the bulletin that first stated it | The bulletins |
+| `data/raw/events.csv` | Presidents, control of Congress, shutdowns, and pauses on immigrant visas, with exact days | Congressional Research Service, Federal Register, and others |
 
-```
-year: int
-month: int (1-12)
-president: str (name)
-wh_party: str (D or R)
-senate_majority: str (D or R or I-D or I-R)
-house_majority: str (D or R)
-senate_seats_d: int
-senate_seats_r: int
-house_seats_d: int
-house_seats_r: int
-active_immigration_eo: str (description or blank)
-eo_restrictive: bool (True = restrictive of immigrant visas)
-gov_shutdown: bool (True = federal government shutdown active)
-notes: str (any notable immigration policy events this month)
-```
-
-**Key events to encode (non-exhaustive):**
-- Clinton era (1993-2001): Immigration Act of 1990 newly in effect; IIRAIRA 1996
-- Bush era (2001-2009): Post-9/11 USCIS reorganization; Real ID Act
-- Obama era (2009-2017): DACA (2012); various executive actions on enforcement
-- Trump era (2017-2021): EO 13769 (travel ban, Jan 2017); EO 10014 (immigrant visa suspension, Apr 2020)
-- Biden era (2021-2025): Rescission of Trump EOs; Parole programs; EB-5 Reform Act (2022)
-- Trump era (2025-): New executive actions (to be updated monthly)
+Add a line to `visa_limits.csv` when a bulletin states a new limit, usually in September.
+Add one to `events.csv` when a pause or shutdown starts or ends.
 
 ---
 

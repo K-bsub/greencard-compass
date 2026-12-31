@@ -102,11 +102,11 @@ owner agrees to more. The site will state the true first month for each series.
 
 | # | Problem | Fix in week |
 |---|---|---|
-| 11 | `fetch_uscis_inventory.py` looks at a page that links to I-485 performance data, not the inventory by country and priority date. It was never run. | 11 |
-| 12 | `retrogression_flag` and two related features contain the month being predicted. A model would score well in tests and fail in use. | 11 |
-| 13 | GDP and recession data are used before they were published. The GDP "lag" is one month, not one quarter. | 11 |
-| 14 | Political data misses the October to November 2025 shutdown, and changes presidents on January 1 instead of January 20. 70 rows have no values because the file ends in March 2026. | 11 |
-| 15 | `cap_calculator.py` has wrong family shares (F4 is 65,000 of 226,000, about 29%, not 10%). It applies the country limit to a whole category, and assumes 140,000 employment visas when FY2026 had 186,317. | 11 |
+| 11 | `fetch_uscis_inventory.py` looks at a page that links to I-485 performance data, not the inventory by country and priority date. It was never run. **Replaced** by `inventory.py`. | 11 |
+| 12 | `retrogression_flag` and two related features contain the month being predicted. A model would score well in tests and fail in use. **Replaced** by `variables.py`, with a test. | 11 |
+| 13 | GDP and recession data are used before they were published. The GDP "lag" is one month, not one quarter. **Replaced** by `economy.py`, which uses the first published numbers. | 11 |
+| 14 | Political data misses the October to November 2025 shutdown, and changes presidents on January 1 instead of January 20. 70 rows have no values because the file ends in March 2026. **Replaced** by `events.csv`. | 11 |
+| 15 | `cap_calculator.py` has wrong family shares (F4 is 65,000 of 226,000, about 29%, not 10%). It applies the country limit to a whole category, and assumes 140,000 employment visas when FY2026 had 186,317. **Replaced** by `visa_limits.csv`. | 11 |
 | 16 | The methodology describes a different model (12 months of changes) from the one in the code (36 months of levels). | 15 |
 
 ### Security and upkeep
@@ -144,7 +144,7 @@ owner agrees to more. The site will state the true first month for each series.
 |---|---|---|---|
 | 9 (done early, in week 4) | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
 | 10 (done) | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
-| 11 | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
+| 11 (done) | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
 | 13 | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
 | 14 | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
@@ -208,6 +208,20 @@ January 2027, and nothing in the past dates would have shown that.
 - **Even the best one is about a year off, one year ahead.** The ranges must be wide.
 - The bench scores the cutoff in a given month. The Predictor answers another question, the month in which a
   priority date is reached. Week 12 must score that too.
+
+**Found in week 11:** [variables.py](../src/models/variables.py) gives every past cutoff the 13 variables
+that were public before its bulletin was written. A test removes everything that came out later and checks
+that nothing changes. Week 13 decides which ones help.
+
+- **The best new source is the number of people waiting, by priority date.** USCIS has 52 usable reports. They
+  cover employment categories only, and we found none from November 2019 to January 2024. So this
+  variable is missing from December 2020 to July 2024, and always for family categories.
+- **The yearly visa limit is usually stated in September**, when the fiscal year is almost over. Only for 2021
+  and 2023 did a bulletin say it early.
+- **Politics gives few examples to learn from.** There were 3 changes of president since 2015. The pandemic,
+  the worldwide pause on visas and the highest unemployment all fell in 2020, so a model can't tell them apart.
+- **Family forecasts gain the least**, because only the gap, the economy and politics apply to them.
+- The new files are updated by hand for now. Week 14 adds those that the chosen model needs to the daily update.
 
 ## If time runs short
 

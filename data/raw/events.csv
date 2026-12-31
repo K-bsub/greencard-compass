@@ -1,0 +1,40 @@
+kind,value,start,end,note,source
+president,R,1989-01-20,1993-01-20,George H. W. Bush,Constitution: terms start on January 20
+president,D,1993-01-20,2001-01-20,Bill Clinton,
+president,R,2001-01-20,2009-01-20,George W. Bush,
+president,D,2009-01-20,2017-01-20,Barack Obama,
+president,R,2017-01-20,2021-01-20,Donald Trump,
+president,D,2021-01-20,2025-01-20,Joe Biden,
+president,R,2025-01-20,,Donald Trump,
+senate,D,1987-01-06,1995-01-04,,senate.gov: party division
+senate,R,1995-01-04,2001-01-03,,
+senate,D,2001-01-03,2001-01-20,50 to 50 with a Democratic vice president,
+senate,R,2001-01-20,2001-06-06,50 to 50 with a Republican vice president,
+senate,D,2001-06-06,2003-01-07,Jim Jeffords left the Republicans,
+senate,R,2003-01-07,2007-01-04,,
+senate,D,2007-01-04,2015-01-06,,
+senate,R,2015-01-06,2021-01-20,,
+senate,D,2021-01-20,2025-01-03,50 to 50 with a Democratic vice president until 2023,
+senate,R,2025-01-03,2027-01-03,,
+senate,D,2027-01-03,,Elected on November 3 2026,U.S. News: 2026 midterm results
+house,D,1987-01-06,1995-01-04,,history.house.gov: party divisions
+house,R,1995-01-04,2007-01-04,,
+house,D,2007-01-04,2011-01-05,,
+house,R,2011-01-05,2019-01-03,,
+house,D,2019-01-03,2023-01-03,,
+house,R,2023-01-03,2027-01-03,,
+house,D,2027-01-03,,Elected on November 3 2026,U.S. News: 2026 midterm results
+shutdown,,1995-11-14,1995-11-19,,Congressional Research Service RS20348 (May 26 2026) table 1
+shutdown,,1995-12-16,1996-01-06,,
+shutdown,,2013-10-01,2013-10-17,,
+shutdown,,2018-01-20,2018-01-22,,
+shutdown,,2018-12-22,2019-01-25,,
+shutdown,,2025-10-01,2025-11-12,,
+shutdown,,2026-01-31,2026-02-03,,
+shutdown,homeland,2026-02-14,2026-04-30,Only the Department of Homeland Security,
+pause_countries,,2017-10-18,2021-01-20,Proclamations 9645 and 9983. Earlier orders of 2017 were partly blocked by courts and are left out.,Federal Register
+pause_worldwide,,2020-04-23,2021-02-24,Proclamation 10014: most immigrant visas at consulates,Federal Register
+pause_countries,,2025-06-09,2026-01-01,Proclamation 10949,Federal Register
+pause_countries,,2026-01-01,,Proclamation 10998: 39 countries,Federal Register
+pause_countries,,2026-01-21,2026-08-21,State Department pause for 75 countries: ended by a court,NAFSA (end) and law firm summaries (start)
+uncertain,,2026-08-25,,Interviews for immigrant visas paused worldwide. Known from the press only and no end was announced. Not used.,Reuters through immpolicytracking.org

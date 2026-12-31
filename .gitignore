@@ -49,7 +49,11 @@ Thumbs.db
 # Large data files (raw PDFs and XLSXs tracked separately via Git LFS or excluded)
 data/raw/bulletins/*.pdf
 data/raw/dos_annual_reports/*.pdf
-data/raw/uscis_i485_inventory/*.xlsx
+
+# The USCIS reports, 8 MB. src/pipeline/inventory.py downloads them again with --all.
+data/raw/uscis_i485_inventory/*
+!data/raw/uscis_i485_inventory/reports.csv
+!data/raw/uscis_i485_inventory/.gitkeep
 
 # IDE
 .vscode/
