@@ -84,7 +84,7 @@ owner agrees to more. The site will state the true first month for each series.
 |---|---|---|---|
 | 1 | **Forecasts are worse than assuming no change.** | Backtest median error 12 months ahead: 350 days, against 273 for no change. One month ahead: 178 against 16. | 10 to 14 |
 | 2 | **The "90%" band is far too narrow.** It covers the uncertainty of the trend line, not of a future date. | It held the real date 28% of the time at 1 month and 17% at 12 months. | 10 to 14 |
-| 3 | **Forecasts don't start from the latest cutoff.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
+| 3 | **Forecasts didn't start from the latest cutoff. Fixed.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
 | 4 | **The dates were nine months old. Fixed.** | The app showed EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
 | 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in the old Predictor, deleted in week 8 | 12 |
 
@@ -143,7 +143,7 @@ owner agrees to more. The site will state the true first month for each series.
 | Week | Starts | Work | Done when |
 |---|---|---|---|
 | 9 (done early, in week 4) | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
-| 10 | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
+| 10 (done) | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
 | 11 | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
 | 13 | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
@@ -188,6 +188,26 @@ dropped unless the test bench shows a need for them.
 
 Even good forecasts will miss policy changes. F-2A moved almost three years between April 2026 and
 January 2027, and nothing in the past dates would have shown that.
+
+**Found in week 10:** the test bench replays every past month. The full table is in
+[forecast-scores.md](forecast-scores.md).
+
+| Average days off since October 2015 | 1 month | 6 months | 1 year | 5 years |
+|---|---:|---:|---:|---:|
+| No change | 50 | 234 | 384 | 1,527 |
+| Average speed of the last 10 years | 58 | 226 | 346 | 955 |
+| First version (old OLS) | 386 | 1,229 | 1,804 | 7,069 |
+
+- **The first version was far worse than no change.** A few absurd forecasts raise its average, but its middle
+  value one year ahead was worse too: 366 days off, against 276.
+- **The best simple model is the average speed of the last 10 years**, or the slope of a line through them,
+  which scores about the same. Since 2015, no change was as good or better up to 3 months ahead.
+- **The lead over no change is certain only for longer forecasts.** One year ahead it was 10% better since
+  2015, but that could be luck. Five years ahead it was 37% better.
+- **The usual October jumps and summer stalls don't help** when they are taken from the last 10 years.
+- **Even the best one is about a year off, one year ahead.** The ranges must be wide.
+- The bench scores the cutoff in a given month. The Predictor answers another question, the month in which a
+  priority date is reached. Week 12 must score that too.
 
 ## If time runs short
 
