@@ -22,7 +22,7 @@ def test_it_passes_the_checks(data):
 
 def test_each_table_starts_when_we_say(data):
     first = month_number(data).groupby(data["table_type"]).min().map(month_name)
-    assert first.to_dict() == {"FAD": "2014-10", "DFF": "2015-10"}
+    assert first.to_dict() == {"FAD": "1991-10", "DFF": "2015-10"}
 
 
 def test_movement_matches_the_dates(data):
@@ -35,11 +35,24 @@ def test_the_source_note_matches_the_data(data):
 
 
 def test_the_early_bulletins_are_kept(data):
-    early = read(EARLY)
-    assert len(early.merge(data, on=[*SERIES, *MONTH, "priority_date", "is_current"])) == len(early) == 660
+    for path, count in zip(EARLY, (17_994, 660), strict=True):
+        early = read(path)
+        assert len(early.merge(data, on=[*SERIES, *MONTH, "priority_date", "is_current"])) == len(early) == count
+
+
+def test_the_impossible_value_is_left_out(data):
+    philippines = data[(data["category"] == "EB2") & (data["chargeability"] == "PHL")]
+    assert not ((philippines["bulletin_year"] == 1992) & (philippines["bulletin_month"] == 4)).any()
 
 
 @pytest.mark.parametrize("year, month, table, category, country, cutoff", [
+    # From original bulletins. The history table has another value for the ones marked *.
+    (2002, 1, "FAD", "F4", "PHL", "1979-11-15"),
+    (2006, 8, "FAD", "F2A", "ROW", "1999-09-08"),  # *
+    (2009, 2, "FAD", "F4", "ROW", "1998-02-15"),  # *
+    (2009, 2, "FAD", "EB3O", "MEX", "2001-10-15"),  # *
+    (2011, 1, "FAD", "F2B", "MEX", "1992-06-22"),
+    (2013, 3, "FAD", "EB3O", "MEX", "2007-03-01"),  # *
     (2014, 10, "FAD", "EB2", "IND", "2009-05-01"),
     (2020, 10, "DFF", "EB3S", "IND", "2015-01-01"),
     (2026, 4, "FAD", "EB2", "IND", "2014-07-15"),

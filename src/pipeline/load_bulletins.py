@@ -4,9 +4,10 @@ Build data/processed/bulletin_timeseries.csv, the cutoff dates of every bulletin
     python -m src.pipeline.load_bulletins            # add new bulletins
     python -m src.pipeline.load_bulletins --check    # say what would change, write nothing
 
-October 2015 onward comes from armanckeser/visa-bulletin-data (CC0). The 12 bulletins
-before it come from data/raw/bulletins/fy2015_final_action.csv, which this project read
-from travel.state.gov in March 2026.
+October 2015 onward comes from armanckeser/visa-bulletin-data (CC0). Two files in
+data/raw/bulletins have the years before:
+- history_final_action.csv: October 1991 to September 2014, see import_history.py
+- fy2015_final_action.csv: the 12 bulletins after that, read from travel.state.gov in March 2026
 
 Bulletins that you saved from your browser, data/raw/bulletins/*.html, are the backup. They
 fill in months that the source does not have yet, and check the months that it has.
@@ -32,7 +33,7 @@ from src.utils.date_utils import calendar_to_fiscal
 
 OUTPUT = Path("data/processed/bulletin_timeseries.csv")
 SOURCE_NOTE = Path("data/processed/bulletin_source.json")
-EARLY = Path("data/raw/bulletins/fy2015_final_action.csv")
+EARLY = [Path("data/raw/bulletins/history_final_action.csv"), Path("data/raw/bulletins/fy2015_final_action.csv")]
 SAVED = Path("data/raw/bulletins")
 
 REPO = "armanckeser/visa-bulletin-data"
@@ -43,6 +44,9 @@ SERIES = ["table_type", "category", "chargeability"]
 MONTH = ["bulletin_year", "bulletin_month"]
 CELL = ["priority_date", "is_current", "is_unavailable"]
 COLUMNS = [*MONTH, "fiscal_year", "fiscal_month", *SERIES, *CELL, "delta_days"]
+
+# (month, table, category, country). The history table has July 1997 here, five years later.
+KNOWN_GAPS = {(1992 * 12 + 3, "FAD", "EB2", "PHL")}
 
 _TABLES = {"final_action": "FAD", "dates_for_filing": "DFF"}
 _COUNTRIES = {"ROW": "ROW", "CN": "CHN", "IN": "IND", "MX": "MEX", "PH": "PHL",
@@ -179,7 +183,8 @@ def check(df: pd.DataFrame) -> None:
     if missing:
         raise BulletinError(f"Missing bulletins: {_names(map(month_name, missing))}")
     for (number, table, kind), (rows, columns, cells) in _shape(df).items():
-        if cells != len(rows) * len(columns):
+        gaps = sum(gap[:2] == (number, table) and gap[2] in rows for gap in KNOWN_GAPS)
+        if cells != len(rows) * len(columns) - gaps:
             raise BulletinError(f"{month_name(number)}: the {kind} {table} table has empty cells")
 
 
@@ -257,7 +262,7 @@ def update(accept_changes: bool = False, write: bool = True) -> str:
     note = {"source": f"https://github.com/{REPO}"}
     try:
         note["commit"], text = fetch()
-        base = pd.concat([read(EARLY), convert(text)], ignore_index=True)
+        base = pd.concat([*map(read, EARLY), convert(text)], ignore_index=True)
     except BulletinError as error:
         # The backup must work without the source: add the saved bulletin to what we have
         if old is None or not (month_number(pages) > month_number(old).max()).any():

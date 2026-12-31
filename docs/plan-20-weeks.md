@@ -54,22 +54,22 @@ The app said "FY1992 to present", which was not true of its data.
 
 **Found in week 4:** the State Department publishes PDF tables with the history of its Final Action
 Dates, for family and employment, in all five country groups. They cover every month from October 1991
-to September 2023, with no gaps. **Decision: Final Action Dates can start in October 1991.**
+to September 2023, with no gaps. **Final Action Dates now start in October 1991.**
 
 | Checked against | Values | Different |
 |---|---|---|
 | Our data, October 2014 to September 2023 | 7,070 | 7. Six are typing errors in the PDFs. For EB-5 in May 2022, the PDF uses the other of two rows. |
-| An independent project, employment, 2003 to 2014 | 3,670 | 2, not settled yet |
-| Original bulletins: January 2002, August 2006, January 2011 | 173 | 1. The PDF says F2A was unavailable for most countries in August 2006. The bulletin still showed a date, for visas outside the country limits. |
+| An independent project, employment, 2003 to 2014 | 3,670 | 2. Original bulletins show that the PDFs are wrong. |
+| Eight original bulletins, 2002 to 2013 | 488 | 5. Two are the ones above. |
 
 - So about 1 in 1,000 of the older values may be a typing error, and nothing before December 2001 can be
   checked against a bulletin. The site must say so.
-- Leave out EB-2 Philippines for April 1992. The PDF shows a date five years in the future.
-- When a PDF and a bulletin differ, use the bulletin.
+- We leave out EB-2 Philippines for April 1992. The PDF shows a date five years in the future.
+- When a PDF and a bulletin differ, we use the bulletin.
 
 | Table | In the app now | Available now | Possible |
 |---|---|---|---|
-| Final Action Dates | October 2014 to January 2027 | The same | October 1991 |
+| Final Action Dates | October 1991 to January 2027 | The same | Nothing earlier. The categories began in October 1991. |
 | Dates for Filing | October 2015 to January 2027 | The same | Nothing earlier. The table began in October 2015. |
 
 [koshiyomi/visa-bulletin-tracker](https://github.com/koshiyomi/visa-bulletin-tracker) has employment
@@ -142,7 +142,7 @@ owner agrees to more. The site will state the true first month for each series.
 
 | Week | Starts | Work | Done when |
 |---|---|---|---|
-| 9 | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
+| 9 (done early, in week 4) | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
 | 10 | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
 | 11 | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |

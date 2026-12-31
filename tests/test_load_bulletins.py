@@ -103,7 +103,7 @@ def output(tmp_path, monkeypatch):
     made(source()).to_csv(output, index=False)
     monkeypatch.setattr(load, "OUTPUT", output)
     monkeypatch.setattr(load, "SOURCE_NOTE", tmp_path / "note.json")
-    monkeypatch.setattr(load, "read", lambda path, _read=load.read: EARLY if path == load.EARLY else _read(path))
+    monkeypatch.setattr(load, "read", lambda path, _read=load.read: EARLY if path in load.EARLY else _read(path))
     monkeypatch.setattr(load, "saved_pages", lambda folder: convert(source()).head(0))
     return output
 

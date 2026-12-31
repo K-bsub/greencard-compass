@@ -37,7 +37,7 @@ st.set_page_config(
 st.title("📈 Historical Priority Date Trends")
 st.caption(
     "Explore how employment-based and family-based visa priority dates have "
-    "moved: Final Action Dates since October 2014, Dates for Filing since October 2015."
+    "moved: Final Action Dates since October 1991, Dates for Filing since October 2015."
 )
 
 # ---------------------------------------------------------------------------
@@ -164,16 +164,18 @@ st.subheader(
     f"{CATEGORY_LABELS.get(category, category)} — "
     f"{CHARGEABILITY_LABELS.get(chargeability, chargeability)}"
 )
-st.caption(TABLE_TYPE_LABELS.get(table_type, table_type))
+st.caption(
+    f"{TABLE_TYPE_LABELS.get(table_type, table_type)}. The line breaks in months without a cutoff date: "
+    "the category was Current or Unavailable."
+)
 
 fig1 = go.Figure()
 
-# Historical data points
-valid_series = series[series["priority_date_ts"].notna()]
+# Months without a date stay in, so the line breaks there instead of drawing movement that never happened
 fig1.add_trace(
     go.Scatter(
-        x=valid_series["bulletin_date"],
-        y=valid_series["priority_date_ts"],
+        x=series["bulletin_date"],
+        y=series["priority_date_ts"],
         mode="lines+markers",
         name="Priority date (historical)",
         line=dict(color="#1f77b4", width=2),

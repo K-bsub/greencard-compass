@@ -19,6 +19,9 @@ The full lists, with the bulletin's own row labels, are in `src/pipeline/codes.p
 
 - EB-5 changed in May 2022. `EB5NR` and `EB5RC` (non-regional and regional center) end in April 2022.
   `EB5U`, `EB5R`, `EB5HU` and `EB5I` start in May 2022. They are not joined into one series.
+- Before October 2015, `EB5NR` is the row "5th" and `EB5RC` is "5th Pilot Programs". For some years one row
+  stood for both.
+- `EB3A` (Schedule A workers) had its own row from July 2005 to January 2007.
 - `NCA` (El Salvador, Guatemala and Honduras) and `VNM` (Vietnam) had their own columns for some years.
   Outside those years, `ROW` applies to them.
 

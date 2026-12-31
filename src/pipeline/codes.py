@@ -12,6 +12,7 @@ EMPLOYMENT = {
     "EB2": "EB-2 Advanced degree or exceptional ability",
     "EB3S": "EB-3 Skilled workers and professionals",
     "EB3O": "EB-3 Other workers",
+    "EB3A": "EB-3 Schedule A workers (2005 to 2007)",
     "EB4": "EB-4 Special immigrants",
     "EB4R": "EB-4 Certain religious workers",
     "EB5U": "EB-5 Unreserved",

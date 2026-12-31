@@ -1,6 +1,6 @@
 # Data Sources: GreenCard Compass
 
-**Last Updated:** December 30, 2026
+**Last Updated:** December 31, 2026
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|
 | Publisher | US Department of State, Bureau of Consular Affairs |
 | URL | https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html |
-| Coverage here | Final Action Dates since October 2014, Dates for Filing since October 2015 |
+| Coverage here | Final Action Dates since October 1991, Dates for Filing since October 2015 |
 | Update frequency | Monthly, usually in the middle of the month before |
 | License | US government public domain |
 
@@ -21,8 +21,23 @@
 [armanckeser/visa-bulletin-data](https://github.com/armanckeser/visa-bulletin-data) (data CC0, code
 MIT). `data/processed/bulletin_source.json` names the exact version used. The 12 bulletins from
 October 2014 to September 2015 are in `data/raw/bulletins/fy2015_final_action.csv`, read from
-travel.state.gov in March 2026. They have no Dates for Filing (the table did not exist yet), and lack
-the rows for religious workers and for EB-5 targeted areas.
+travel.state.gov in March 2026. The table of Dates for Filing did not exist yet.
+
+**October 1991 to September 2014** comes from the State Department's history tables, ten PDFs that the
+[Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html)
+links to: [family](https://travel.state.gov/content/dam/visas/family-preference-cut-off-dates/Cut-off_Dates_Worldwide_Online_FY23.pdf) and
+[employment](https://travel.state.gov/content/dam/visas/employment-cut-off-dates/Employment_Worldwide_Online_FY23.pdf), each for Worldwide, China, India,
+Mexico and the Philippines. `src/pipeline/import_history.py` read them once into
+`data/raw/bulletins/history_final_action.csv`. They also fill two rows that the 12 bulletins above lack:
+religious workers and EB-5 regional centers.
+
+- **They have typing errors.** From October 2014 to September 2023, 6 of 7,070 values were wrong. Expect
+  about 1 in 1,000 in the older years too.
+- **Eight original bulletins were compared** with them: January 2002, August and September 2006, July and
+  September 2007, February 2009, January 2011 and March 2013. Of 488 values, 5 differed. We use the bulletin.
+- Nothing before December 2001 can be checked, because no older bulletin is on the site.
+- EB-2 Philippines for April 1992 is left out. The table has a date five years in the future.
+- The Dominican Republic had its own column for some years. The tables don't have it, so we don't either.
 
 **Checked on December 30, 2026:**
 - All 131 bulletins that the source keeps as web pages were read again with

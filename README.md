@@ -13,7 +13,7 @@ GreenCard Compass predicts when a candidate's immigrant visa priority date will 
 A new version, a public website that updates itself, is being built. See the
 [20-week plan](docs/plan-20-weeks.md). The data already updates itself every day on GitHub. The app here works on your own computer:
 
-- **Historical trends:** Final Action Dates since October 2014, and Dates for Filing since October 2015
+- **Historical trends:** Final Action Dates since October 1991, and Dates for Filing since October 2015
 - **Predictor:** a simple trend line. In tests it was less accurate than assuming no change, so don't rely on it yet
 
 ## Supported Categories
@@ -28,7 +28,8 @@ A new version, a public website that updates itself, is being built. See the
 
 | Source | Data | Update Frequency |
 |---|---|---|
-| US Dept. of State, through [visa-bulletin-data](https://github.com/armanckeser/visa-bulletin-data) (CC0) | Visa Bulletins since October 2014 | Monthly |
+| US Dept. of State, through [visa-bulletin-data](https://github.com/armanckeser/visa-bulletin-data) (CC0) | Visa Bulletins since October 2015 | Monthly |
+| US Dept. of State, history tables | Final Action Dates from October 1991 | Imported once |
 | USCIS | I-485 Pending Inventory by category/country | Quarterly |
 | DOS Annual Visa Report | Actual immigrant visa issuances by FY | Annual |
 | FRED (Federal Reserve) | Unemployment rate, GDP growth | Monthly/Quarterly |

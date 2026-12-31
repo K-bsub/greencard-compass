@@ -69,7 +69,8 @@ Use the **sidebar** to navigate between pages:
 The dates are those of the official
 [Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html),
 read from a [public-domain copy](https://github.com/armanckeser/visa-bulletin-data) and checked for
-errors. Final Action Dates start in October 2014, and Dates for Filing in October 2015.
+errors. Final Action Dates start in October 1991, and Dates for Filing in October 2015.
+Dates before October 2014 come from the State Department's own history tables, which have a few typing errors.
 
 ### Methodology (v0.1 — Baseline)
 
