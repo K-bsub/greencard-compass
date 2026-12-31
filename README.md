@@ -43,7 +43,8 @@ greencard-compass/
 ├── data/           # Raw and processed datasets
 ├── src/            # Python source code (pipeline, models, utilities)
 ├── analysis/       # Jupyter notebooks and model outputs
-└── app/            # Streamlit application
+├── site/           # The new website
+└── app/            # Streamlit application, until the website replaces it
 ```
 
 ## Quickstart (Local)
@@ -55,6 +56,13 @@ git pull   # later on, to get new bulletins
 pip install -r requirements-dev.txt
 python -m pytest
 streamlit run app/streamlit_app.py
+```
+
+The new website, at http://localhost:8020:
+
+```bash
+python -m src.pipeline.export_site
+python -m http.server 8020 --directory site
 ```
 
 ## Roadmap

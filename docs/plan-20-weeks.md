@@ -62,8 +62,8 @@ to September 2023, with no gaps. **Final Action Dates now start in October 1991.
 | An independent project, employment, 2003 to 2014 | 3,670 | 2. Original bulletins show that the PDFs are wrong. |
 | Eight original bulletins, 2002 to 2013 | 488 | 5. Two are the ones above. |
 
-- So about 1 in 1,000 of the older values may be a typing error, and nothing before December 2001 can be
-  checked against a bulletin. The site must say so.
+- So about 1 in 1,000 of the older values may be a typing error. The State Department's site has no
+  bulletins from before December 2001, so nothing older was checked. The site must say so.
 - We leave out EB-2 Philippines for April 1992. The PDF shows a date five years in the future.
 - When a PDF and a bulletin differ, we use the bulletin.
 
@@ -133,7 +133,7 @@ owner agrees to more. The site will state the true first month for each series.
 
 | Week | Starts | Work | Done when |
 |---|---|---|---|
-| 5 | Feb 1 | Page shell from RewildFinder. Export one small JSON file per series. Deploy to Pages without announcing it. | A page loads from Pages |
+| 5 (built) | Feb 1 | Page shell from RewildFinder. Export one small JSON file per series. Deploy to Pages without announcing it. | A page loads from Pages |
 | 6 | Feb 8 | Dates page: three selectors, a step chart, gaps for Current and Unavailable, and the same data as a table. The address keeps the selection so it can be shared. | All series display |
 | 7 | Feb 15 | Latest month: every category and country in one table, with the change since last month. State which table USCIS accepts for filing. | It matches the official bulletin |
 | 8 | Feb 22 | First help pages. Test on phones and by keyboard. Delete Streamlit. **Launch 1.** | The site is public without a predictor |

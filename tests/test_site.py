@@ -1,0 +1,121 @@
+"""The website: its data, its links, and that it can be read by everyone."""
+
+import json
+import re
+from urllib.parse import urljoin
+
+import pandas as pd
+import pytest
+
+from src.pipeline.export_site import export
+from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
+from tests.conftest import ROOT
+
+SITE = ROOT / "site"
+PAGES = {str(path.relative_to(SITE).as_posix()): path.read_text(encoding="utf-8")
+         for path in SITE.rglob("*.html")}
+CSS = (SITE / "site.css").read_text(encoding="utf-8")
+
+
+# --- The data ---
+
+@pytest.fixture(scope="module")
+def data():
+    return read(ROOT / OUTPUT)
+
+
+@pytest.fixture(scope="module")
+def exported(data, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("site") / "data"
+    export(data, folder)
+    return folder
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_the_files_hold_every_value_and_nothing_else(data, exported):
+    shown = data["priority_date"].dt.strftime("%Y-%m-%d")
+    shown = shown.mask(data["is_current"], "C").mask(data["is_unavailable"], "U")
+    expected = {(*key, month): value for *key, month, value in
+                zip(*(data[column] for column in SERIES), month_number(data), shown)}
+    found = {}
+    for path in (exported / "series").iterdir():
+        series = load(path)
+        year, month = map(int, series["first"].split("-"))
+        for i, value in enumerate(series["values"]):
+            if value is not None:
+                found[(*path.stem.split("-"), year * 12 + month - 1 + i)] = value
+    assert found == expected
+
+
+def test_the_index_matches_the_files(data, exported):
+    index = load(exported / "index.json")
+    assert index["latest"] == month_name(month_number(data).max())
+    assert set(index["series"]) == {path.stem for path in (exported / "series").iterdir()}
+    for name, (first, last) in index["series"].items():
+        table, category, country = name.split("-")
+        assert table in index["tables"] and category in index["categories"] and country in index["countries"]
+        series = load(exported / "series" / f"{name}.json")
+        assert series["first"] == first
+        assert len(series["values"]) == len(pd.period_range(first, last, freq="M"))
+
+
+def test_a_known_value_reaches_the_site(exported):
+    assert load(exported / "series/FAD-EB2-IND.json")["values"][-1] == "2014-03-01" or \
+        load(exported / "index.json")["latest"] != "2027-01"
+
+
+# --- The pages ---
+
+def test_links_inside_the_site_lead_somewhere():
+    for name, page in PAGES.items():
+        base = "https://site/greencard-compass/"
+        here = urljoin(base, name) if "<base " not in page else base
+        for link in re.findall(r'(?:href|src)="([^"]+)"', page):
+            url, _, anchor = urljoin(here, link).partition("#")
+            if not url.startswith("https://site/"):
+                assert url.startswith("https://"), (name, link)
+                continue
+            assert url.startswith(base), (name, link)  # the site is not at the top of its address
+            path = url.removeprefix(base)
+            target = path + "index.html" if path == "" or path.endswith("/") else path
+            assert (SITE / target).is_file(), (name, link)
+            if anchor:
+                assert f'id="{anchor}"' in (PAGES[target] if link[0] != "#" else page), (name, link)
+
+
+def test_nothing_is_loaded_from_another_server():
+    for name, page in PAGES.items():
+        assert '''content="default-src 'self'"''' in page, name
+        assert not re.search(r"<(?:script|img|iframe)[^>]+src=.https?:|\sstyle=|<style|<script>|\son\w+=", page), name
+    assert not re.search(r"url\(.?https?:|@import", CSS)
+
+
+def test_every_page_has_what_a_screen_reader_needs():
+    for name, page in PAGES.items():
+        assert '<html lang="en">' in page and "<title>" in page, name
+        assert page.count("<h1") == page.count('<main id="main"') == 1, name
+        assert "#main\">Skip to the page</a>" in page, name
+        ids = re.findall(r'\sid="([^"]+)"', page)
+        assert len(ids) == len(set(ids)), name
+
+
+def test_every_page_says_it_is_not_a_government_site():
+    for name, page in PAGES.items():
+        assert "independent project" in page and "legal advice" in page, name
+
+
+def luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+@pytest.mark.parametrize("text", ["--text", "--muted", "--accent"])
+@pytest.mark.parametrize("background", ["--bg", "--accent-l", "#ffffff"])
+def test_text_can_be_read(text, background):
+    colors = dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{6})", CSS))
+    a, b = sorted((luminance(colors.get(c, c)) for c in (text, background)), reverse=True)
+    assert (a + 0.05) / (b + 0.05) >= 4.5

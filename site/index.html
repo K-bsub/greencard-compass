@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Everything comes from this site: no other server learns who visits -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <!-- Until the first launch, in week 8 of the plan -->
+  <meta name="robots" content="noindex">
+  <title>GreenCard Compass: green card cutoff dates</title>
+  <meta name="description" content="The cutoff dates of the US Visa Bulletin for every category and country, from 1991 to the latest month. Free, with no account.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/LexendDeca.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-header">
+  <a class="logo" href="./">GreenCard Compass</a>
+  <nav aria-label="Site"><a href="./" aria-current="page">Dates</a><a href="help/">Help</a></nav>
+</header>
+<main id="main" class="page">
+  <h1>Green card cutoff dates, month by month</h1>
+  <p class="lead">GreenCard Compass follows the cutoff dates of the US Visa Bulletin, from 1991 to the
+    latest month.</p>
+  <p>Many people wait years for a green card. Each month the State Department publishes a cutoff date for
+    every visa category and country. When your priority date is earlier than the cutoff, your turn has
+    come.</p>
+  <p class="note">This site is being built. You will soon be able to look up any category and country
+    here.</p>
+
+  <p id="status" class="message" role="status">Loading the latest bulletin…</p>
+  <div id="coverage" class="cards" hidden>
+    <section class="card"><h2>Latest bulletin</h2><p class="big" id="latest"></p>
+      <p class="how">New bulletins are added every month.</p></section>
+    <section class="card"><h2>Final Action Dates</h2><p class="big" id="first-FAD"></p>
+      <p class="how">When a green card can be approved.</p></section>
+    <section class="card"><h2>Dates for Filing</h2><p class="big" id="first-DFF"></p>
+      <p class="how">When you may be able to apply. The table began that month.</p></section>
+  </div>
+  <noscript><p class="message">This page needs JavaScript to show the dates.</p></noscript>
+
+  <section>
+    <h2>Before you rely on a date</h2>
+    <p>Check it in the
+      <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">official
+      bulletin</a>. The help explains <a href="help/#tables">the two tables</a> and
+      <a href="help/#sources">where the dates come from</a>.</p>
+  </section>
+</main>
+<footer class="site-footer">GreenCard Compass is an independent project. It is not part of any government
+  agency, and it doesn't give legal advice. The dates come from the US State Department's
+  <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>.</footer>
+</body>
+</html>

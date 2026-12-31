@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write  # to start "Publish the site"
 
 concurrency:
   group: update-bulletins
@@ -72,3 +73,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python -m src.pipeline.report_update "${{ job.status }}" "$RUNNER_TEMP/update.log"
+
+      # A push made with the built-in token does not start "Publish the site" by itself
+      - name: Publish the site
+        if: env.CHANGED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

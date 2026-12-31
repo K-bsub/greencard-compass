@@ -35,7 +35,7 @@ religious workers and EB-5 regional centers.
   about 1 in 1,000 in the older years too.
 - **Eight original bulletins were compared** with them: January 2002, August and September 2006, July and
   September 2007, February 2009, January 2011 and March 2013. Of 488 values, 5 differed. We use the bulletin.
-- Nothing before December 2001 can be checked, because no older bulletin is on the site.
+- Nothing before December 2001 was checked, because the State Department's site has no older bulletins.
 - EB-2 Philippines for April 1992 is left out. The table has a date five years in the future.
 - The Dominican Republic had its own column for some years. The tables don't have it, so we don't either.
 

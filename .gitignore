@@ -77,3 +77,6 @@ data/raw/bulletins/*_files/
 
 # Old bulletins and history tables, until they are imported
 data/raw/history/
+
+# The website's data, made by src/pipeline/export_site.py
+site/data/

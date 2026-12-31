@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Everything comes from this site: no other server learns who visits -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <!-- Until the first launch, in week 8 of the plan -->
+  <meta name="robots" content="noindex">
+  <title>Help · GreenCard Compass</title>
+  <meta name="description" content="How to read the cutoff dates of the US Visa Bulletin, and where the dates on this site come from.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/LexendDeca.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-header">
+  <a class="logo" href="../">GreenCard Compass</a>
+  <nav aria-label="Site"><a href="../">Dates</a><a href="../help/" aria-current="page">Help</a></nav>
+</header>
+<main id="main" class="doc">
+  <h1>Help</h1>
+  <p>These are the basics. More help comes with the pages it explains.</p>
+
+  <h2 id="words">Words to know</h2>
+  <p><b>Priority date:</b> your place in line. It is usually the day your petition or labor certification
+    was filed, and your approval notice shows it.</p>
+  <p><b>Cutoff date:</b> the date in the bulletin for your category and country. Your priority date must be
+    <b>earlier</b> than the cutoff. The same day is not early enough.</p>
+  <p><b>Country:</b> normally the country where you were born, not the one you are a citizen of. China,
+    India, Mexico and the Philippines have their own cutoffs. Every other country is under "all other
+    countries".</p>
+
+  <h2 id="tables">The two tables</h2>
+  <table>
+    <thead><tr><th scope="col">Table</th><th scope="col">What it decides</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Final Action Dates</th><td>When a green card can be approved</td></tr>
+      <tr><th scope="row">Dates for Filing</th><td>When you can send in your application, if the
+        government uses this table that month</td></tr>
+    </tbody>
+  </table>
+  <p>If you apply inside the United States, USCIS says each month
+    <a href="https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin">which
+    table to use</a>.</p>
+
+  <h2 id="letters">Current and Unavailable</h2>
+  <p>Some months have a letter in place of a date.</p>
+  <ul>
+    <li><b>C, Current:</b> there is no cutoff. Everyone in the category can go ahead.</li>
+    <li><b>U, Unavailable:</b> no more visas can be given for now.</li>
+  </ul>
+
+  <h2 id="sources">Where the dates come from</h2>
+  <ul>
+    <li><b>October 2015 to today:</b> the Visa Bulletin, through a free public copy,
+      <a href="https://github.com/armanckeser/visa-bulletin-data">visa-bulletin-data</a>. We compared 136
+      of its bulletins with the originals, and every date was the same.</li>
+    <li><b>October 2014 to September 2015:</b> the Visa Bulletin.</li>
+    <li><b>October 1991 to September 2014:</b> the State Department's own tables of past dates. We corrected
+      them where an original bulletin showed another date.</li>
+  </ul>
+
+  <h2 id="limits">Known limits</h2>
+  <ul>
+    <li><b>A few older dates may be wrong.</b> The tables of past dates have typing errors, about 1 in 1,000
+      where we could check. The State Department's site has no
+      bulletins from before December 2001, so we have not checked dates that old.</li>
+    <li><b>Some countries had their own cutoffs for a few years.</b> We have those of Vietnam, and of El
+      Salvador, Guatemala and Honduras. We don't have the Dominican Republic's.</li>
+    <li><b>Categories change.</b> EB-5 was split into new ones in May 2022, so its older history has other
+      names.</li>
+  </ul>
+
+  <h2 id="credits">Credits</h2>
+  <p>The code is <a href="https://github.com/K-bsub/greencard-compass">on GitHub</a>, where you can also
+    <a href="https://github.com/K-bsub/greencard-compass/issues">report a mistake</a>. The typeface is Lexend
+    Deca, under the <a href="../fonts/OFL.txt">SIL Open Font License</a>.</p>
+</main>
+<footer class="site-footer">GreenCard Compass is an independent project. It is not part of any government
+  agency, and it doesn't give legal advice. The dates come from the US State Department's
+  <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>.</footer>
+</body>
+</html>
