@@ -1,5 +1,9 @@
 -r requirements.txt
 pytest==8.4.2
 
+# The website in a real browser. It uses the Chrome that is already installed
+playwright==1.66.1
+axe-playwright-python==0.1.10
+
 # Only for src/pipeline/import_history.py
 pdfplumber==0.11.9

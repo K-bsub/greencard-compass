@@ -126,12 +126,15 @@ export function drawChart(box,{first,values,before,label}){
   }
   function hide(){cursor.setAttribute("visibility","hidden");tip.hidden=true}
 
-  svg.addEventListener("pointermove",event=>{
+  function follow(event){
     const from=svg.getBoundingClientRect();
     select(Math.floor(((event.clientX-from.left)*width/from.width-left)/(right-left)*values.length));
     show();
-  });
-  svg.addEventListener("pointerleave",hide);
+  }
+  svg.addEventListener("pointerdown",follow);
+  svg.addEventListener("pointermove",follow);
+  // A finger leaves when it lifts. Then the month stays until something else is touched
+  svg.addEventListener("pointerleave",event=>{if(event.pointerType!=="touch")hide()});
   svg.addEventListener("focus",()=>{if(svg.matches(":focus-visible"))show()});
   svg.addEventListener("blur",hide);
   svg.addEventListener("keydown",event=>{

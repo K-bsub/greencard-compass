@@ -168,3 +168,10 @@ def test_scripts_import_names_that_exist():
 def test_chart_colors_stand_out_from_the_card(name):
     shade = re.search(rf"--{name}:(#[0-9a-f]{{6}})", CSS).group(1)
     assert 1.05 / (luminance(shade) + 0.05) >= 3
+
+
+def test_the_example_in_the_help_is_true(exported):
+    assert "In January 2027\n    the Final Action Dates cutoff was March 1, 2014" in PAGES["help/index.html"]
+    series = load(exported / "series/FAD-EB2-IND.json")
+    year, month = map(int, series["first"].split("-"))
+    assert series["values"][2027 * 12 + 1 - year * 12 - month] == "2014-03-01"
