@@ -9,6 +9,7 @@ import pytest
 
 from src.pipeline.export_site import export
 from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
+from src.pipeline.parse_bulletin_page import read_page
 from tests.conftest import ROOT
 
 SITE = ROOT / "site"
@@ -65,6 +66,33 @@ def test_the_index_matches_the_files(data, exported):
 def test_a_known_value_reaches_the_site(exported):
     assert load(exported / "series/FAD-EB2-IND.json")["values"][-1] == "2014-03-01" or \
         load(exported / "index.json")["latest"] != "2027-01"
+
+
+def test_the_latest_month_has_each_value_and_the_one_before(data, exported):
+    index = load(exported / "index.json")
+    assert set(index["now"]) == {name for name, (_, last) in index["series"].items() if last == index["latest"]}
+    for name, values in index["now"].items():
+        assert ([None] + load(exported / "series" / f"{name}.json")["values"])[-2:] == values[::-1]
+
+
+def test_january_2027_matches_the_official_page(exported):
+    """The page that was saved from travel.state.gov, read without our data."""
+    cells = read_page(ROOT / "data/raw/bulletins/Visa Bulletin For January 2027.html")
+    for cell in cells:
+        series = load(exported / "series" / f"{cell['table_type']}-{cell['category']}-{cell['chargeability']}.json")
+        year, month = map(int, series["first"].split("-"))
+        value = series["values"][2027 * 12 + 1 - year * 12 - month]
+        official = "C" if cell["is_current"] else "U" if cell["is_unavailable"] else f"{cell['priority_date']:%Y-%m-%d}"
+        assert value == official, cell
+    assert len(cells) == 150
+
+
+def test_the_site_says_which_table_uscis_accepts(data, tmp_path):
+    latest = month_name(month_number(data).max())
+    export(data, tmp_path / "a", {latest: {"family": "DFF"}, "2020-01": {"family": "FAD"}})
+    assert load(tmp_path / "a/index.json")["filing"] == {"family": "DFF"}
+    export(data, tmp_path / "b", {})
+    assert load(tmp_path / "b/index.json")["filing"] == {}
 
 
 # --- The pages ---

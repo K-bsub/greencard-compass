@@ -1,6 +1,6 @@
 // The Dates page: three choices and a period, the latest cutoff, its history, and a table.
 import {drawChart} from "./chart.js";
-import {change,isDate,longMonth,monthNumber,shown} from "./format.js";
+import {change,isDate,longMonth,monthNumber,shown,shownShort} from "./format.js";
 
 const $=id=>document.getElementById(id);
 const DEFAULT={table:"FAD",category:"EB2",country:"IND",years:"all"};
@@ -87,6 +87,74 @@ function showLatest(first,values){
   else if(moved)notes.push(`The month before was ${shown(before)}.`);
   $("latest-note").textContent=notes.join(" ");
 }
+/** Which table USCIS accepts, for people who apply inside the United States */
+function showFiling(){
+  const month=longMonth(monthNumber(index.latest)),name=code=>index.tables[code].name;
+  const {family,employment}=index.filing;
+  $("filing").textContent=!family||!employment
+    ?`We don't know yet which table USCIS accepts in ${month}. Its page will say.`
+    :family===employment?`USCIS accepts the ${name(family)} table in ${month}, for family and employment.`
+    :`In ${month} USCIS accepts the ${name(family)} table for family, and ${name(employment)} for employment.`;
+}
+
+// --- Every category and country in the latest month ---
+
+const moves=(now,before)=>before===null||now===before?""
+  :isDate(now)&&isDate(before)?change(before,now):`Was ${shownShort(before)}`;
+
+function showMonth(choice){
+  const name=(category,country)=>`${choice.table}-${category}-${country}`;
+  const all=Object.keys(index.now).filter(key=>key.startsWith(choice.table));
+  const countries=Object.keys(index.countries).filter(c=>all.some(key=>key.endsWith(`-${c}`)));
+  const cell=(tag,text,scope)=>{
+    const element=document.createElement(tag);
+    if(text)element.textContent=text;
+    if(scope)element.scope=scope;
+    return element;
+  };
+  const head=document.createElement("tr");
+  head.append(cell("th","Category","col"),...countries.map(c=>cell("th",index.countries[c],"col")));
+  $("month-head").replaceChildren(head);
+
+  const count={Forward:0,Back:0,other:0};
+  const row=code=>{
+    const line=document.createElement("tr"),label=cell("th","","row"),full=index.categories[code].name;
+    const space=full.indexOf(" ");
+    label.append(cell("b",full.slice(0,space)),cell("span",full.slice(space)));
+    line.append(label,...countries.map(country=>{
+      const box=document.createElement("td"),values=index.now[name(code,country)];
+      if(!values)return box;
+      const link=cell("a",shownShort(values[0])),moved=moves(...values);
+      link.href=`?${new URLSearchParams({...choice,category:code,country})}`;
+      if(code===choice.category&&country===choice.country)link.setAttribute("aria-current","true");
+      box.append(link);
+      if(moved){
+        const word=moved.split(" ")[0];
+        count[word in count?word:"other"]++;
+        box.append(cell("span",moved));
+      }
+      return box;
+    }));
+    return line;
+  };
+  $("month-table").querySelectorAll("tbody").forEach(body=>body.remove());
+  for(const [kind,title] of [["employment","Employment"],["family","Family"]]){
+    const body=document.createElement("tbody"),line=document.createElement("tr");
+    const heading=cell("th","","rowgroup");
+    heading.append(cell("b",title));
+    heading.colSpan=countries.length+1;
+    line.append(heading);
+    body.append(line,...Object.keys(index.categories)
+      .filter(code=>index.categories[code].kind===kind&&countries.some(c=>index.now[name(code,c)])).map(row));
+    $("month-table").append(body);
+  }
+  const month=longMonth(monthNumber(index.latest)),same=all.length-count.Forward-count.Back-count.other;
+  $("month-title").textContent=`${month}: every category and country`;
+  $("month-note").textContent=`${index.tables[choice.table].name}. Since the month before, ${count.Forward} moved `
+    +`forward, ${count.Back} moved back${count.other?`, ${count.other} changed to or from a letter`:""} and ${same} `
+    +"stayed the same. Choose a date to see its history.";
+}
+
 function showTable(first,values,before){
   const rows=values.map((value,i)=>{
     const row=document.createElement("tr"),month=document.createElement("th");
@@ -111,6 +179,7 @@ let asked=0;
 async function update(){
   const mine=++asked,choice=chosen();
   writeAddress(choice);
+  showMonth(choice);
   $("result").setAttribute("aria-busy","true");
   try{
     const data=await series(`${choice.table}-${choice.category}-${choice.country}`);
@@ -155,6 +224,9 @@ async function start(){
   }
   fillChoices({...DEFAULT,...Object.fromEntries(new URLSearchParams(location.search))});
   $("choices").hidden=false;
+  showFiling();
+  $("which").hidden=false;
+  $("month").hidden=false;
   $("choices").addEventListener("change",()=>{fillChoices(chosen());update()});
   $("choices").addEventListener("submit",event=>event.preventDefault());
   new ResizeObserver(redraw).observe($("chart"));

@@ -6,6 +6,7 @@ Tell the owner about the daily update, through issues on GitHub.
 - A new bulletin: compare five values with the official page.
 - A failed update: what went wrong. The issue closes itself when an update succeeds.
 - No new bulletin by the 25th: it is late. The issue closes itself when it appears.
+- The month has begun, and we don't know which table USCIS accepts. The issue closes itself too.
 
 Each issue is opened once. Every run looks for the ones that should exist, so an issue
 that could not be opened today is opened tomorrow.
@@ -20,7 +21,8 @@ import pandas as pd
 import requests
 
 from src.pipeline.codes import COUNTRIES, EMPLOYMENT, TABLES
-from src.pipeline.load_bulletins import OUTPUT, SERIES, month_number, read
+from src.pipeline.filing_charts import CHARTS, KINDS, PAGE, read_charts
+from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
 
 OFFICIAL = "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html"
 BOT = "github-actions[bot]"
@@ -130,6 +132,27 @@ def late_bulletin(df: pd.DataFrame, today: date, repository: str) -> tuple[str, 
     ])
 
 
+def unknown_chart(df: pd.DataFrame, charts: dict, today: date, repository: str) -> tuple[str, str] | None:
+    number = month_number(df).max()
+    known = charts.get(month_name(number), {})
+    if today.year * 12 + today.month - 1 < number or set(known) == set(KINDS.values()):
+        return None
+    name = bulletin_name(number)
+    return f"Which table does USCIS accept in {name}?", "\n".join([
+        f"The site can't say which table USCIS accepts in {name}. USCIS may have changed the words on its page.",
+        "",
+        f"1. Read [the USCIS page]({PAGE}).",
+        f"2. [Edit this file](https://github.com/{repository}/edit/main/{CHARTS.as_posix()}). "
+        "`DFF` is Dates for Filing, and `FAD` is Final Action Dates. The month should look like this:",
+        "",
+        "```json",
+        f'"{month_name(number)}": {{"employment": "DFF", "family": "DFF"}}',
+        "```",
+        "",
+        "This issue closes itself after the next daily update.",
+    ])
+
+
 # --- GitHub --------------------------------------------------------------------------
 
 class Issues:
@@ -171,6 +194,11 @@ def report(issues: Issues, succeeded: bool, log: str, run_url: str, today: date)
     issues.close(lambda title: title.endswith(" bulletin is late") and (not late or title != late[0]))
     if late:
         issues.open(*late)
+    unknown = unknown_chart(df, read_charts(), today, issues.repository)
+    issues.close(lambda title: title.startswith("Which table does USCIS accept") and
+                 (not unknown or title != unknown[0]))
+    if unknown:
+        issues.open(*unknown)
 
 
 if __name__ == "__main__":

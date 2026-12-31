@@ -67,6 +67,18 @@ the daily run after 60 days without any commit, and you can turn it on again in 
 
 ---
 
+### USCIS - Adjustment of Status Filing Charts
+
+| | |
+|---|---|
+| Publisher | US Citizenship and Immigration Services (USCIS) |
+| URL | https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin |
+| What it says | Which table people inside the United States must use this month, and often the next |
+| Saved in | `data/processed/filing_charts.json`, by `src/pipeline/filing_charts.py`, every day |
+| History | From December 2026. The page links to every month since October 2015, which we have not read. |
+
+---
+
 ### 2. USCIS - I-485 Pending Inventory Reports
 
 | Attribute | Value |

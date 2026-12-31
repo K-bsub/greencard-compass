@@ -134,8 +134,8 @@ owner agrees to more. The site will state the true first month for each series.
 | Week | Starts | Work | Done when |
 |---|---|---|---|
 | 5 (done) | Feb 1 | Page shell from RewildFinder. Export one small JSON file per series. Deploy to Pages without announcing it. | A page loads from Pages |
-| 6 (built) | Feb 8 | Dates page: three selectors, a step chart, gaps for Current and Unavailable, and the same data as a table. The address keeps the selection so it can be shared. | All series display |
-| 7 | Feb 15 | Latest month: every category and country in one table, with the change since last month. State which table USCIS accepts for filing. | It matches the official bulletin |
+| 6 (done) | Feb 8 | Dates page: three selectors, a step chart, gaps for Current and Unavailable, and the same data as a table. The address keeps the selection so it can be shared. | All series display |
+| 7 (built) | Feb 15 | Latest month: every category and country in one table, with the change since last month. State which table USCIS accepts for filing. | It matches the official bulletin |
 | 8 | Feb 22 | First help pages. Test on phones and by keyboard. Delete Streamlit. **Launch 1.** | The site is public without a predictor |
 
 ### Part 3: Forecasts that are tested (weeks 9 to 14)

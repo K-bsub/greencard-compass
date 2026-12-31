@@ -7,6 +7,7 @@ export function monthNumber(text){  // "1991-10"
 }
 const named=options=>new Intl.DateTimeFormat("en-US",{timeZone:"UTC",...options});
 const LONG_MONTH=named({month:"long",year:"numeric"}),SHORT_MONTH=named({month:"short",year:"numeric"});
+const SHORT_DATE=named({month:"short",day:"numeric",year:"numeric"});
 const LONG_DATE=named({month:"long",day:"numeric",year:"numeric"});
 
 export const monthStart=number=>Date.UTC(Math.floor(number/12),number%12,1);
@@ -17,12 +18,13 @@ export const isDate=value=>value!==null&&value.length>1;
 export const time=value=>Date.parse(value);  // "2014-03-01" is read as UTC
 
 /** A value of the data in words */
-export function shown(value){
+export function shown(value,format=LONG_DATE){
   if(value===null)return "No date available";
   if(value==="C")return "Current";
   if(value==="U")return "Unavailable";
-  return LONG_DATE.format(time(value));
+  return format.format(time(value));
 }
+export const shownShort=value=>shown(value,SHORT_DATE);
 
 /** What happened between two months, or "" where there is nothing to compare */
 export function change(before,now){

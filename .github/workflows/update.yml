@@ -46,6 +46,7 @@ jobs:
           OPTIONS: ${{ inputs.accept_changes && '--accept-changes' || '' }}
         run: |
           python -m src.pipeline.load_bulletins $OPTIONS 2>&1 | tee "$RUNNER_TEMP/update.log"
+          python -m src.pipeline.filing_charts
           git diff --quiet -- data/processed || echo "CHANGED=true" >> "$GITHUB_ENV"
 
       # A push made with the built-in token does not start the Tests workflow, so test here.
@@ -62,7 +63,8 @@ jobs:
           latest=$(python -c "import json; print(json.load(open('data/processed/bulletin_source.json'))['latest_bulletin'])")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/bulletin_timeseries.csv data/processed/bulletin_source.json
+          git add data/processed/bulletin_timeseries.csv data/processed/bulletin_source.json \
+            data/processed/filing_charts.json
           git commit -m "Update bulletin data to $latest"
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
             push origin HEAD:main 2>&1 | tee "$RUNNER_TEMP/update.log"

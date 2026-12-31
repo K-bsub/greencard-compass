@@ -34,7 +34,8 @@
       <option value="all">All years</option><option value="10">Last 10 years</option>
       <option value="5">Last 5 years</option></select></div>
   </form>
-  <p class="how"><a href="help/#tables">Which table do I need?</a></p>
+  <p id="which" class="which" hidden><span id="filing"></span>
+    <a href="help/#tables">Which table do I need?</a></p>
 
   <p id="status" class="message" role="status">Loading the dates…</p>
   <noscript><p class="message">This page needs JavaScript to show the dates.</p></noscript>
@@ -64,6 +65,14 @@
       </details>
     </section>
   </div>
+
+  <section id="month" class="card" aria-labelledby="month-title" hidden>
+    <h2 id="month-title"></h2>
+    <p class="how" id="month-note"></p>
+    <div class="scroll wide" tabindex="0" role="region" aria-labelledby="month-title">
+      <table id="month-table" class="months all"><thead id="month-head"></thead></table>
+    </div>
+  </section>
 
   <section>
     <h2>Before you rely on a date</h2>
