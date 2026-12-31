@@ -74,3 +74,6 @@ data/processed/features.csv
 
 # Browsers add this folder when a page is saved as "Webpage, Complete"
 data/raw/bulletins/*_files/
+
+# Old bulletins and history tables, until they are imported
+data/raw/history/

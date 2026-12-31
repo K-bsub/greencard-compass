@@ -52,15 +52,24 @@ CC0 data. One category was filed under a wrong code, and is corrected on loading
 
 The app said "FY1992 to present", which was not true of its data.
 
-**Found in week 4:** the State Department publishes PDF tables with the history of its cutoff dates, one
-for family and one for employment per country. A search result shows the family table for the Philippines
-starting in fiscal year 1992 and ending in 2023. They have not been read yet. If they are complete, they
-replace the trial of 10 old bulletins, and Final Action Dates could start in 1992. Their years after 2014
-can be checked against our data.
+**Found in week 4:** the State Department publishes PDF tables with the history of its Final Action
+Dates, for family and employment, in all five country groups. They cover every month from October 1991
+to September 2023, with no gaps. **Decision: Final Action Dates can start in October 1991.**
+
+| Checked against | Values | Different |
+|---|---|---|
+| Our data, October 2014 to September 2023 | 7,070 | 7. Six are typing errors in the PDFs. For EB-5 in May 2022, the PDF uses the other of two rows. |
+| An independent project, employment, 2003 to 2014 | 3,670 | 2, not settled yet |
+| Original bulletins: January 2002, August 2006, January 2011 | 173 | 1. The PDF says F2A was unavailable for most countries in August 2006. The bulletin still showed a date, for visas outside the country limits. |
+
+- So about 1 in 1,000 of the older values may be a typing error, and nothing before December 2001 can be
+  checked against a bulletin. The site must say so.
+- Leave out EB-2 Philippines for April 1992. The PDF shows a date five years in the future.
+- When a PDF and a bulletin differ, use the bulletin.
 
 | Table | In the app now | Available now | Possible |
 |---|---|---|---|
-| Final Action Dates | October 2014 to January 2027 | The same | Employment from about 2003, and family if old bulletins are saved from a browser |
+| Final Action Dates | October 2014 to January 2027 | The same | October 1991 |
 | Dates for Filing | October 2015 to January 2027 | The same | Nothing earlier. The table began in October 2015. |
 
 [koshiyomi/visa-bulletin-tracker](https://github.com/koshiyomi/visa-bulletin-tracker) has employment
@@ -118,7 +127,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 1 (done) | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
 | 2 (done) | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
 | 3 (built, first week running) | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
-| 4 (backup built, trial open) | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
+| 4 (done) | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
 
 ### Part 2: Public site with history (weeks 5 to 8)
 
@@ -133,7 +142,7 @@ owner agrees to more. The site will state the true first month for each series.
 
 | Week | Starts | Work | Done when |
 |---|---|---|---|
-| 9 | Mar 1 | Older history: add what the week 4 trial supports. | Each series states its first month |
+| 9 | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
 | 10 | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
 | 11 | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
