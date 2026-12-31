@@ -12,7 +12,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/LexendDeca.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
-  <script src="site.js" defer></script>
+  <script type="module" src="dates.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -22,30 +22,54 @@
 </header>
 <main id="main" class="page">
   <h1>Green card cutoff dates, month by month</h1>
-  <p class="lead">GreenCard Compass follows the cutoff dates of the US Visa Bulletin, from 1991 to the
-    latest month.</p>
-  <p>Many people wait years for a green card. Each month the State Department publishes a cutoff date for
-    every visa category and country. When your priority date is earlier than the cutoff, your turn has
-    come.</p>
-  <p class="note">This site is being built. You will soon be able to look up any category and country
-    here.</p>
+  <p class="lead">Each month the State Department publishes a cutoff date for every visa category and
+    country. When your priority date is earlier than the cutoff, your turn has come.</p>
+  <p class="note">This site is being built. A predictor and more help will follow.</p>
 
-  <p id="status" class="message" role="status">Loading the latest bulletin…</p>
-  <div id="coverage" class="cards" hidden>
-    <section class="card"><h2>Latest bulletin</h2><p class="big" id="latest"></p>
-      <p class="how">New bulletins are added every month.</p></section>
-    <section class="card"><h2>Final Action Dates</h2><p class="big" id="first-FAD"></p>
-      <p class="how">When a green card can be approved.</p></section>
-    <section class="card"><h2>Dates for Filing</h2><p class="big" id="first-DFF"></p>
-      <p class="how">When you may be able to apply. The table began that month.</p></section>
-  </div>
+  <form id="choices" class="choices" hidden>
+    <div><label for="table">Table</label><select id="table"></select></div>
+    <div><label for="category">Category</label><select id="category"></select></div>
+    <div><label for="country">Country of birth</label><select id="country"></select></div>
+    <div><label for="years">Period</label><select id="years">
+      <option value="all">All years</option><option value="10">Last 10 years</option>
+      <option value="5">Last 5 years</option></select></div>
+  </form>
+  <p class="how"><a href="help/#tables">Which table do I need?</a></p>
+
+  <p id="status" class="message" role="status">Loading the dates…</p>
   <noscript><p class="message">This page needs JavaScript to show the dates.</p></noscript>
+  <div id="result" hidden>
+    <section class="card" aria-live="polite">
+      <h2 id="latest-heading">Latest cutoff</h2>
+      <p class="big" id="latest"></p>
+      <p class="how" id="latest-note"></p>
+    </section>
+    <section class="card" aria-labelledby="title">
+      <h2 id="title"></h2>
+      <p class="how" id="span"></p>
+      <ul class="key">
+        <li id="key-date" class="date">Cutoff date</li>
+        <li id="key-current" class="current">Current: no cutoff</li>
+        <li id="key-unavailable" class="unavailable">Unavailable: no visas</li>
+      </ul>
+      <div id="chart" class="chart-box"></div>
+      <details>
+        <summary>See these months in a table</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Cutoffs by month">
+          <table class="months">
+            <thead><tr><th scope="col">Bulletin</th><th scope="col">Cutoff</th><th scope="col">Change</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </div>
 
   <section>
     <h2>Before you rely on a date</h2>
     <p>Check it in the
       <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">official
-      bulletin</a>. The help explains <a href="help/#tables">the two tables</a> and
+      bulletin</a>. The help explains <a href="help/#letters">Current and Unavailable</a> and
       <a href="help/#sources">where the dates come from</a>.</p>
   </section>
 </main>

@@ -119,3 +119,24 @@ def test_text_can_be_read(text, background):
     colors = dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{6})", CSS))
     a, b = sorted((luminance(colors.get(c, c)) for c in (text, background)), reverse=True)
     assert (a + 0.05) / (b + 0.05) >= 4.5
+
+
+def test_scripts_use_elements_that_the_page_has():
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    script = (SITE / "dates.js").read_text(encoding="utf-8")
+    used = set(re.findall(r'\$\("([\w-]+)"\)', script)) | {"table", "category", "country", "years"}
+    assert len(used) > 10
+    assert used <= set(re.findall(r'id="([\w-]+)"', page))
+
+
+def test_scripts_import_names_that_exist():
+    for script in SITE.glob("*.js"):
+        for names, module in re.findall(r'import \{([^}]+)\} from "\./([\w.]+)"', script.read_text(encoding="utf-8")):
+            exported = re.findall(r"export (?:async )?(?:function|const) (\w+)", (SITE / module).read_text(encoding="utf-8"))
+            assert {name.strip() for name in names.split(",")} <= set(exported), (script.name, module)
+
+
+@pytest.mark.parametrize("name", ["accent", "current", "unavailable"])
+def test_chart_colors_stand_out_from_the_card(name):
+    shade = re.search(rf"--{name}:(#[0-9a-f]{{6}})", CSS).group(1)
+    assert 1.05 / (luminance(shade) + 0.05) >= 3
