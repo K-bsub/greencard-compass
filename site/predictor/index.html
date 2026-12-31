@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Everything comes from this site: no other server learns who visits -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <!-- Until Launch 2 no page links here and search engines leave it out -->
+  <meta name="robots" content="noindex">
+  <title>Predictor · GreenCard Compass</title>
+  <meta name="description" content="When the cutoff of the US Visa Bulletin may pass your priority date, as a range with its track record.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/LexendDeca.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../predictor.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-header">
+  <a class="logo" href="../">GreenCard Compass</a>
+  <nav aria-label="Site"><a href="../">Dates</a><a href="../predictor/" aria-current="page">Predictor</a><a href="../help/">Help</a></nav>
+</header>
+<main id="main" class="page">
+  <h1>When will your turn come?</h1>
+  <p class="lead">Enter your priority date to see when the cutoff may pass it. The answer is a range, because
+    cutoffs often stop, jump or move back.</p>
+  <p class="note"><b>This is a test version.</b> The method may still change.</p>
+
+  <form id="choices" class="choices three" autocomplete="off" hidden>
+    <div><label for="category">Category</label><select id="category"></select></div>
+    <div><label for="country">Country of birth</label><select id="country"></select></div>
+    <div><label for="date">Your priority date</label><input id="date" type="date" min="1970-01-01"
+      aria-describedby="private"></div>
+  </form>
+  <p id="private" class="how" hidden>Your date stays on your device. This site doesn't receive it or save it.</p>
+
+  <p id="status" class="message" role="status">Loading…</p>
+  <noscript><p class="message">This page needs JavaScript to work.</p></noscript>
+  <div id="result" class="pair" aria-live="polite" hidden>
+    <section class="card" aria-labelledby="FAD-title">
+      <h2 id="FAD-title">When your green card could be approved</h2>
+      <p class="big" id="FAD-answer"></p>
+      <p class="how" id="FAD-why"></p>
+      <p class="how" id="FAD-now"></p>
+    </section>
+    <section class="card" aria-labelledby="DFF-title">
+      <h2 id="DFF-title">When you could apply, if USCIS accepts Dates for Filing</h2>
+      <p class="big" id="DFF-answer"></p>
+      <p class="how" id="DFF-why"></p>
+      <p class="how" id="DFF-now"></p>
+    </section>
+  </div>
+
+  <section id="trust" hidden>
+    <h2>How far to trust this</h2>
+    <p id="record"></p>
+    <p>The range comes from how fast the cutoff moved in the last 10 years, and from how wrong such guesses were
+      before. It knows nothing about new laws, new rules or how many people apply. Those can change everything.</p>
+    <p>Don't make plans that depend on it. For decisions about your case, ask an immigration attorney. The help explains
+      <a href="../help/#tables">the two tables</a>.</p>
+  </section>
+</main>
+<footer class="site-footer">GreenCard Compass is an independent project. It is not part of any government
+  agency, and it doesn't give legal advice. The dates come from the US State Department's
+  <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>.</footer>
+</body>
+</html>

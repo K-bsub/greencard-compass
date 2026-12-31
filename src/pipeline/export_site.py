@@ -8,6 +8,7 @@ Write the website's data, site/data, from data/processed/bulletin_timeseries.csv
   the month before, and "filing" the table that USCIS accepts in the latest month.
 - series/FAD-EB2-IND.json: one series. "values" has one entry for every month from
   "first": a date, "C" (Current), "U" (Unavailable), or null if the bulletin had no such row.
+- forecast.json: the speeds and ranges for the Predictor, from src/models/wait.py.
 
 The files are not committed. GitHub makes them again each time it publishes the site.
 """
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.models.wait import forecast
 from src.pipeline.codes import CATEGORIES, COUNTRIES, EMPLOYMENT, TABLES
 from src.pipeline.filing_charts import read_charts
 from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
@@ -58,6 +60,7 @@ def export(df: pd.DataFrame, folder: Path = FOLDER, charts: dict | None = None) 
         "series": spans,
         "now": now,
     })
+    _write(folder / "forecast.json", forecast(df))
     return len(spans)
 
 

@@ -28,7 +28,7 @@ GreenCard Compass shows the cutoff dates of the US Visa Bulletin: the latest mon
 | US Dept. of State, history tables | Final Action Dates from October 1991 | Imported once |
 | USCIS, [filing charts](https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin) | Which table USCIS accepts | Read every day |
 
-The forecasts may later use USCIS inventory, visa limits and economic data. See [data sources](docs/data-sources.md).
+The site can say [how good its forecasts were](docs/wait-scores.md) on past data. They may later use USCIS inventory, visa limits and economic data. See [data sources](docs/data-sources.md).
 
 ## Project Structure
 

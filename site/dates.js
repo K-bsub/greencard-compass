@@ -1,18 +1,13 @@
 // The Dates page: three choices and a period, the latest cutoff, its history, and a table.
 import {drawChart} from "./chart.js";
+import {$,fill,getJSON,group,option,writeAddress} from "./common.js";
 import {change,isDate,longMonth,monthNumber,shown,shownShort} from "./format.js";
 
-const $=id=>document.getElementById(id);
 const DEFAULT={table:"FAD",category:"EB2",country:"IND",years:"all"};
 const FIELDS=Object.keys(DEFAULT);
 const loaded=new Map();
 let index,drawn;  // drawn: what the chart shows now, to draw it again at another width
 
-async function getJSON(url){
-  const response=await fetch(url);
-  if(!response.ok)throw new Error(`${url}: ${response.status}`);
-  return response.json();
-}
 function series(name){
   if(!loaded.has(name)){
     const request=getJSON(`data/series/${name}.json`);
@@ -26,23 +21,6 @@ function series(name){
 
 const lastOf=(table,category,country)=>index.series[`${table}-${category}-${country}`]?.[1];
 
-function option(value,text){
-  const element=document.createElement("option");
-  element.value=value;element.textContent=text;
-  return element;
-}
-function group(label,options){
-  const element=document.createElement("optgroup");
-  element.label=label;
-  element.append(...options);
-  return element;
-}
-/** Offer only what the bulletin has had, and keep the choice when it is still there */
-function fill(select,content,wanted,otherwise){
-  select.replaceChildren(...content);
-  const values=[...select.options].map(o=>o.value);
-  select.value=[wanted,otherwise].find(v=>values.includes(v))??values[0];
-}
 function fillChoices(wanted){
   fill($("table"),Object.entries(index.tables).map(([code,{name}])=>option(code,name)),wanted.table,DEFAULT.table);
   const table=$("table").value,groups={employment:[],family:[],ended:[]};
@@ -62,14 +40,6 @@ function fillChoices(wanted){
   fill($("years"),[...$("years").options],wanted.years,DEFAULT.years);
 }
 const chosen=()=>Object.fromEntries(FIELDS.map(field=>[field,$(field).value]));
-
-/** The address keeps the choice, so that it can be shared or saved */
-function writeAddress(choice){
-  const query=new URLSearchParams(FIELDS.filter(f=>f!=="years"||choice.years!==DEFAULT.years).map(f=>[f,choice[f]]));
-  try{
-    history.replaceState(null,"",`?${query}`);
-  }catch{}  // browsers refuse after many changes in a short time
-}
 
 // --- The answer ---
 
@@ -178,7 +148,7 @@ function redraw(){
 let asked=0;
 async function update(){
   const mine=++asked,choice=chosen();
-  writeAddress(choice);
+  writeAddress(FIELDS.filter(f=>f!=="years"||choice.years!==DEFAULT.years).map(f=>[f,choice[f]]));
   showMonth(choice);
   $("result").setAttribute("aria-busy","true");
   try{

@@ -86,13 +86,13 @@ owner agrees to more. The site will state the true first month for each series.
 | 2 | **The "90%" band is far too narrow.** It covers the uncertainty of the trend line, not of a future date. | It held the real date 28% of the time at 1 month and 17% at 12 months. | 10 to 14 |
 | 3 | **Forecasts didn't start from the latest cutoff. Fixed.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
 | 4 | **The dates were nine months old. Fixed.** | The app showed EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
-| 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in the old Predictor, deleted in week 8 | 12 |
+| 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in the old Predictor, deleted in week 8. **Fixed** in the new one, with a test. | 12 |
 
 ### Crashes and missing data
 
 | # | Problem | Evidence | Fix in week |
 |---|---|---|---|
-| 6 | **The Predictor crashes for 24 of 70 choices**, every one that is Current now. | `NaTType does not support strftime`, for example EB-1 Rest of World | 12 |
+| 6 | **The Predictor crashes for 24 of 70 choices**, every one that is Current now. | `NaTType does not support strftime`, for example EB-1 Rest of World. **Fixed:** a test tries every choice. | 12 |
 | 7 | **Dates for Filing was missing entirely. Fixed.** | 0 of 8,365 rows. Likely cause: `_classify_table` reads the page's heading instead of the table's, labels both tables Final Action, and the duplicates are dropped. | 2 |
 | 8 | **Unreadable cells were saved as "Unavailable", or as a wrong date. Fixed.** | `32JAN18` became January 18, 2032 in `parse_bulletin_date` | 2 |
 | 9 | **Some rows overwrote each other or were lost. Fixed.** Examples: EB-4 religious workers and older EB-5 types. | The CC0 data keeps them apart | 2 |
@@ -145,7 +145,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 9 (done early, in week 4) | Mar 1 | Older history: import the PDF tables from October 1991, with the corrections found in week 4. | Each series states its first month |
 | 10 (done) | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
 | 11 (done) | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
-| 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
+| 12 (done) | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
 | 13 | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
 | 14 | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
 
@@ -222,6 +222,21 @@ that nothing changes. Week 13 decides which ones help.
   the worldwide pause on visas and the highest unemployment all fell in 2020, so a model can't tell them apart.
 - **Family forecasts gain the least**, because only the gap, the economy and politics apply to them.
 - The new files are updated by hand for now. Week 14 adds those that the chosen model needs to the daily update.
+
+**Found in week 12:** the Predictor page is at `/predictor/`. No page links to it, and it asks search engines to
+leave it out. [wait-scores.md](wait-scores.md) has the test of its ranges, made by `src/models/wait.py`.
+
+- **The answer is a range of months.** The first guess is the average speed of the last 10 years. Past guesses
+  of about the same length then show how much sooner or later the real month came. This already does part of week 14.
+- **On past data the real month was inside the range 85% of the time for Final Action Dates and 76% for Dates
+  for Filing.** The goal for week 14 is 75 to 85%. But it was only 56% for ranges made in fiscal year 2022, when many
+  cutoffs stopped or moved back.
+- **The ranges are wide.** A first guess of 12 months becomes 3 to 42 months. Week 13 should try to make them
+  narrower without making them wrong more often.
+- **The other simple methods do no better on this question.** The speed of 3 years, or a trend line of 10
+  years, was off by about as much.
+- The first test let past ranges see a little of the future. Two countries with the same date counted as one only if
+  they stayed the same later. This is corrected, and a test now compares the ranges with ones made from older data.
 
 ## If time runs short
 

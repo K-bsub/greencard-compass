@@ -87,7 +87,8 @@ def test_january_2027_matches_the_official_page(exported):
     assert len(cells) == 150
 
 
-def test_the_site_says_which_table_uscis_accepts(data, tmp_path):
+def test_the_site_says_which_table_uscis_accepts(data, tmp_path, monkeypatch):
+    monkeypatch.setattr("src.pipeline.export_site.forecast", lambda df: {})  # slow, and not needed here
     latest = month_name(month_number(data).max())
     export(data, tmp_path / "a", {latest: {"family": "DFF"}, "2020-01": {"family": "FAD"}})
     assert load(tmp_path / "a/index.json")["filing"] == {"family": "DFF"}
@@ -149,10 +150,14 @@ def test_text_can_be_read(text, background):
     assert (a + 0.05) / (b + 0.05) >= 4.5
 
 
-def test_scripts_use_elements_that_the_page_has():
-    page = (SITE / "index.html").read_text(encoding="utf-8")
-    script = (SITE / "dates.js").read_text(encoding="utf-8")
-    used = set(re.findall(r'\$\("([\w-]+)"\)', script)) | {"table", "category", "country", "years"}
+@pytest.mark.parametrize("page, script, more", [
+    ("index.html", "dates.js", {"table", "category", "country", "years"}),
+    ("predictor/index.html", "predictor.js",
+     {f"{table}-{part}" for table in ("FAD", "DFF") for part in ("answer", "why", "now")} | {"private", "trust"}),
+])
+def test_scripts_use_elements_that_the_page_has(page, script, more):
+    page = PAGES[page]
+    used = set(re.findall(r'\$\("([\w-]+)"\)', (SITE / script).read_text(encoding="utf-8"))) | more
     assert len(used) > 10
     assert used <= set(re.findall(r'id="([\w-]+)"', page))
 
@@ -160,7 +165,7 @@ def test_scripts_use_elements_that_the_page_has():
 def test_scripts_import_names_that_exist():
     for script in SITE.glob("*.js"):
         for names, module in re.findall(r'import \{([^}]+)\} from "\./([\w.]+)"', script.read_text(encoding="utf-8")):
-            exported = re.findall(r"export (?:async )?(?:function|const) (\w+)", (SITE / module).read_text(encoding="utf-8"))
+            exported = re.findall(r"export (?:async )?(?:function|const) ([\w$]+)", (SITE / module).read_text(encoding="utf-8"))
             assert {name.strip() for name in names.split(",")} <= set(exported), (script.name, module)
 
 
@@ -177,6 +182,8 @@ def test_the_example_in_the_help_is_true(exported):
     assert series["values"][2027 * 12 + 1 - year * 12 - month] == "2014-03-01"
 
 
-def test_search_engines_may_list_every_page_but_404():
+def test_search_engines_may_list_every_page_but_404_and_the_predictor():
     for name, page in PAGES.items():
-        assert ("noindex" in page) == (name == "404.html"), name
+        # The Predictor joins in week 16, together with its links
+        assert ("noindex" in page) == (name in ("404.html", "predictor/index.html")), name
+        assert "predictor/" not in page or name == "predictor/index.html", name

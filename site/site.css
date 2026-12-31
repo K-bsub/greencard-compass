@@ -57,6 +57,8 @@ a{color:var(--accent)}
 .choices label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 .choices select{width:100%;min-height:42px;padding:8px 10px;font-size:16px;color:var(--text);
   background:#fff;border:1px solid var(--control);border-radius:6px}
+.choices input{width:100%;min-height:42px;padding:8px 10px;font-size:16px;color:var(--text);
+  background:#fff;border:1px solid var(--control);border-radius:6px}
 [aria-busy="true"]{opacity:.5}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:12px 0 4px;padding:0;font-size:13px;
   color:var(--muted)}
@@ -103,6 +105,18 @@ summary{font-weight:600;cursor:pointer;color:var(--accent);padding:4px 0}
 .all th[scope="rowgroup"] b{position:sticky;left:8px;display:inline-block}
 .all tr>:first-child:not([colspan]){position:sticky;left:0;background:#fff;width:210px;min-width:200px;z-index:1}
 @media (max-width:820px){.all tr>:first-child:not([colspan]){width:118px;min-width:118px}}
+
+/* The Predictor */
+.choices.three{grid-template-columns:2.5fr 1.4fr 1.2fr}
+@media (max-width:820px){
+  .choices.three{grid-template-columns:1fr 1fr}
+  .choices.three div:nth-child(2){grid-column:auto}
+}
+@media (max-width:420px){.choices.three div:nth-child(n){grid-column:1/-1}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.pair .card{margin:0}
+.pair .how+.how{margin-top:8px}
+@media (max-width:820px){.pair{grid-template-columns:1fr}}
 
 /* Help */
 .doc{max-width:840px;margin:0 auto;padding:20px 20px 48px}
