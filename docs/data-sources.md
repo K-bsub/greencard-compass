@@ -33,6 +33,18 @@ the rows for religious workers and for EB-5 targeted areas.
 
 **The update stops** on an unknown row, country or cell, a missing month, or a change to a past bulletin.
 
+**It runs every day on GitHub** (`.github/workflows/update.yml`), and tells you through issues:
+
+| Issue | What to do |
+|---|---|
+| Check the (month) bulletin | Compare its five values with the official page, then close it |
+| The daily bulletin update failed | Read the message. The issue closes itself when an update works |
+| The (month) bulletin is late | Opens after the 25th. Look at the official page. The issue closes itself when the bulletin is added |
+
+To run it now, or to accept a change to a past bulletin: Actions tab, **Update bulletins**, **Run
+workflow**. New data is committed on GitHub, so pull before you work on your computer. GitHub turns off
+the daily run after 60 days without any commit, and you can turn it on again in the same place.
+
 ---
 
 ### 2. USCIS - I-485 Pending Inventory Reports

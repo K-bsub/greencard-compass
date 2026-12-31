@@ -111,7 +111,7 @@ owner agrees to more. The site will state the true first month for each series.
 |---|---|---|---|
 | 1 (done) | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
 | 2 (done) | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
-| 3 | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
+| 3 (built, first week running) | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
 | 4 | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
 
 ### Part 2: Public site with history (weeks 5 to 8)

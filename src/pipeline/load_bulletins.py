@@ -16,6 +16,8 @@ before, or a change to a past bulletin.
 import argparse
 import io
 import json
+import subprocess
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -68,16 +70,22 @@ def month_name(number: int) -> str:
 
 # --- Reading the sources -------------------------------------------------------------
 
-def fetch() -> tuple[str, str]:
-    """The commit that last changed the source's data, and the file as it was then."""
-    commits = requests.get(f"https://api.github.com/repos/{REPO}/commits",
-                           params={"path": SOURCE_FILE, "per_page": 1}, headers=HEADERS, timeout=30)
-    commits.raise_for_status()
-    commit = commits.json()[0]["sha"]
-    data = requests.get(f"https://raw.githubusercontent.com/{REPO}/{commit}/{SOURCE_FILE}",
-                        headers=HEADERS, timeout=30)
-    data.raise_for_status()
-    return commit, data.text
+def fetch(attempts: int = 4) -> tuple[str, str]:
+    """The source's latest commit, and its data file at that commit."""
+    for attempt in range(1, attempts + 1):
+        try:
+            # Not GitHub's API: its limit without a token is shared by everyone on GitHub Actions
+            refs = subprocess.run(["git", "ls-remote", f"https://github.com/{REPO}", "HEAD"],
+                                  capture_output=True, text=True, check=True, timeout=60)
+            commit = refs.stdout.split()[0]
+            data = requests.get(f"https://raw.githubusercontent.com/{REPO}/{commit}/{SOURCE_FILE}",
+                                headers=HEADERS, timeout=30)
+            data.raise_for_status()
+            return commit, data.text
+        except (requests.RequestException, subprocess.SubprocessError, IndexError) as error:
+            if attempt == attempts:
+                raise BulletinError(f"The source could not be reached: {error}") from error
+            time.sleep(10 * attempt)
 
 
 def convert(csv_text: str) -> pd.DataFrame:

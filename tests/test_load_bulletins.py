@@ -1,7 +1,10 @@
 """The update accepts a normal new month, and refuses anything else."""
 
+from types import SimpleNamespace
+
 import pandas as pd
 import pytest
+import requests
 
 from src.pipeline import load_bulletins as load
 from src.pipeline.load_bulletins import BulletinError, build, check_update, convert
@@ -106,3 +109,24 @@ def test_nothing_is_written_when_the_data_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(load, "fetch", lambda: ("abc", source(["2026-11", "2026-12", "2027-01"])))
     assert load.update() == "1 new bulletin(s). The latest is 2027-01."
     assert len(load.read(output)) == 36
+
+
+def test_a_failed_download_is_tried_again(monkeypatch):
+    waits, answers = [], [requests.ConnectionError("down"), requests.ConnectionError("down"), "the data"]
+
+    def get(url, **_):
+        assert "/abc123/" in url
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        response = requests.Response()
+        response.status_code, response._content = 200, answer.encode()
+        return response
+
+    monkeypatch.setattr(load.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="abc123\tHEAD\n"))
+    monkeypatch.setattr(load.requests, "get", get)
+    monkeypatch.setattr(load.time, "sleep", waits.append)
+    assert load.fetch() == ("abc123", "the data") and len(waits) == 2
+    answers[:] = [requests.ConnectionError("down")] * 4
+    with pytest.raises(BulletinError, match="could not be reached"):
+        load.fetch()

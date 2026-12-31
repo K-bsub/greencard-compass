@@ -11,7 +11,7 @@ GreenCard Compass predicts when a candidate's immigrant visa priority date will 
 ## Status
 
 A new version, a public website that updates itself, is being built. See the
-[20-week plan](docs/plan-20-weeks.md). The app here works on your own computer:
+[20-week plan](docs/plan-20-weeks.md). The data already updates itself every day on GitHub. The app here works on your own computer:
 
 - **Historical trends:** Final Action Dates since October 2014, and Dates for Filing since October 2015
 - **Predictor:** a simple trend line. In tests it was less accurate than assuming no change, so don't rely on it yet
@@ -50,9 +50,9 @@ greencard-compass/
 ```bash
 git clone https://github.com/K-bsub/greencard-compass.git
 cd greencard-compass
+git pull   # later on, to get new bulletins
 pip install -r requirements-dev.txt
 python -m pytest
-python -m src.pipeline.load_bulletins   # add new bulletins
 streamlit run app/streamlit_app.py
 ```
 

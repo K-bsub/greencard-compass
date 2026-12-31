@@ -1,0 +1,71 @@
+name: Update bulletins
+
+on:
+  schedule:
+    - cron: "37 13 * * *"  # every day, in the morning in the US
+  workflow_dispatch:
+    inputs:
+      accept_changes:
+        description: "Accept changes to past bulletins. Compare them with the official bulletin first."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-bulletins
+
+defaults:
+  run:
+    shell: bash  # stops a step when any part of a pipe fails
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false  # only the steps that need the token get it
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+
+      - name: Get new bulletins
+        env:
+          OPTIONS: ${{ inputs.accept_changes && '--accept-changes' || '' }}
+        run: |
+          python -m src.pipeline.load_bulletins $OPTIONS 2>&1 | tee "$RUNNER_TEMP/update.log"
+          git diff --quiet -- data/processed || echo "CHANGED=true" >> "$GITHUB_ENV"
+
+      # A push made with the built-in token does not start the Tests workflow, so test here.
+      # A known-bug test may start to pass because of new data. That must not stop an update.
+      - name: Test the new data
+        if: env.CHANGED == 'true'
+        run: python -m pytest -q -o xfail_strict=false 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      - name: Save to main
+        if: env.CHANGED == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(python -c "import json; print(json.load(open('data/processed/bulletin_source.json'))['latest_bulletin'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/bulletin_timeseries.csv data/processed/bulletin_source.json
+          git commit -m "Update bulletin data to $latest"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
+            push origin HEAD:main 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      - name: Open or close issues
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python -m src.pipeline.report_update "${{ job.status }}" "$RUNNER_TEMP/update.log"
