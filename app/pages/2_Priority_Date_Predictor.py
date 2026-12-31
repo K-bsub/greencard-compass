@@ -24,6 +24,7 @@ from app.data_loader import (
     CHARGEABILITY_LABELS,
     TABLE_TYPE_LABELS,
     get_series,
+    in_latest_bulletin,
     load_models,
     load_timeseries,
 )
@@ -58,7 +59,7 @@ if df is None:
     st.error(
         "**No data found.** "
         "Run the data pipeline first:\n\n"
-        "```bash\npython -m src.pipeline.build_dataset --html-only\n```"
+        "```bash\npython -m src.pipeline.load_bulletins --accept-changes\n```"
     )
     st.stop()
 
@@ -66,6 +67,7 @@ if df.empty:
     st.warning("Dataset is empty. The pipeline may have failed to collect data.")
     st.stop()
 
+df = in_latest_bulletin(df)
 models = load_models()
 
 # ---------------------------------------------------------------------------
@@ -80,7 +82,7 @@ with st.sidebar:
         "Table type",
         options=available_table_types,
         format_func=lambda x: TABLE_TYPE_LABELS.get(x, x),
-        index=0,
+        index=available_table_types.index("FAD"),
         help=(
             "Use **Final Action Dates (FAD)** to know when you can receive "
             "your immigrant visa or LPR status. "

@@ -45,7 +45,8 @@ The current scraper therefore can't be relied on, and this plan does not try to 
 | You save the bulletin from your own browser into `data/raw/bulletins/` | Backup, about five minutes a month. The Action does the rest. | Needs you. |
 | The State Department's email subscription | Tells you a bulletin is out | Must be confirmed. The address I found is from 2006. |
 
-**Checked:** all 7,075 Final Action cells that our data and the CC0 data share are identical.
+**Checked in week 2:** all 19,641 cells of the 131 web bulletins and every row of the 5 PDFs match the
+CC0 data. One category was filed under a wrong code, and is corrected on loading.
 
 ## How far back the history can go
 
@@ -53,8 +54,8 @@ The app says "FY1992 to present". That is not true today, and I found no source 
 
 | Table | In the app now | Available now | Possible |
 |---|---|---|---|
-| Final Action Dates | October 2014 to April 2026 | to January 2027 | Employment from about 2003, and family if old bulletins are saved from a browser |
-| Dates for Filing | None | October 2015 to January 2027 | Nothing earlier. The table began in October 2015. |
+| Final Action Dates | October 2014 to January 2027 | The same | Employment from about 2003, and family if old bulletins are saved from a browser |
+| Dates for Filing | October 2015 to January 2027 | The same | Nothing earlier. The table began in October 2015. |
 
 [koshiyomi/visa-bulletin-tracker](https://github.com/koshiyomi/visa-bulletin-tracker) has employment
 dates from about 2003, with gaps. It shows no license, so use it only to check our own work unless its
@@ -69,7 +70,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 1 | **Forecasts are worse than assuming no change.** | Backtest median error 12 months ahead: 350 days, against 273 for no change. One month ahead: 178 against 16. | 10 to 14 |
 | 2 | **The "90%" band is far too narrow.** It covers the uncertainty of the trend line, not of a future date. | It held the real date 28% of the time at 1 month and 17% at 12 months. | 10 to 14 |
 | 3 | **Forecasts don't start from the latest cutoff.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
-| 4 | **The dates are nine months old.** | The app shows EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
+| 4 | **The dates were nine months old. Fixed.** | The app showed EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
 | 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in `2_Priority_Date_Predictor.py` | 12 |
 
 ### Crashes and missing data
@@ -77,9 +78,9 @@ owner agrees to more. The site will state the true first month for each series.
 | # | Problem | Evidence | Fix in week |
 |---|---|---|---|
 | 6 | **The Predictor crashes for 24 of 70 choices**, every one that is Current now. | `NaTType does not support strftime`, for example EB-1 Rest of World | 12 |
-| 7 | **Dates for Filing is missing entirely.** | 0 of 8,365 rows. Likely cause: `_classify_table` reads the page's heading instead of the table's, labels both tables Final Action, and the duplicates are dropped. | 2 |
-| 8 | **Unreadable cells are saved as "Unavailable", or as a wrong date,** with no warning. | `32JAN18` becomes January 18, 2032 in `parse_bulletin_date` | 2 |
-| 9 | **Some rows overwrite each other or are lost**, such as EB-4 religious workers and older EB-5 types. | The CC0 data keeps them apart | 2 |
+| 7 | **Dates for Filing was missing entirely. Fixed.** | 0 of 8,365 rows. Likely cause: `_classify_table` reads the page's heading instead of the table's, labels both tables Final Action, and the duplicates are dropped. | 2 |
+| 8 | **Unreadable cells were saved as "Unavailable", or as a wrong date. Fixed.** | `32JAN18` became January 18, 2032 in `parse_bulletin_date` | 2 |
+| 9 | **Some rows overwrote each other or were lost. Fixed.** Examples: EB-4 religious workers and older EB-5 types. | The CC0 data keeps them apart | 2 |
 | 10 | **Original bulletins are not kept**, so parsing can't be repeated. | `data/raw/bulletins/` is empty | 4 |
 
 ### Phase 2 code that isn't ready
@@ -108,8 +109,8 @@ owner agrees to more. The site will state the true first month for each series.
 
 | Week | Starts | Work | Done when |
 |---|---|---|---|
-| 1 | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
-| 2 | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
+| 1 (done) | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
+| 2 (done) | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
 | 3 | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
 | 4 | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
 

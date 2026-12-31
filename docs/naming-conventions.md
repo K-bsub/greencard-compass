@@ -13,44 +13,14 @@
 
 ---
 
-## Category Codes (used in all datasets)
+## Category and country codes
 
-### Employment-Based
-| Code | Description |
-|---|---|
-| EB1A | EB-1A Extraordinary Ability |
-| EB1B | EB-1B Outstanding Professors/Researchers |
-| EB1C | EB-1C Multinational Managers/Executives |
-| EB2 | EB-2 Advanced Degree / Exceptional Ability (incl. NIW) |
-| EB3S | EB-3 Skilled Workers |
-| EB3P | EB-3 Professionals |
-| EB3O | EB-3 Other Workers (formerly "Unskilled") |
-| EB4 | EB-4 Special Immigrants |
-| EB5U | EB-5 Unreserved |
-| EB5R | EB-5 Rural Set-Aside |
-| EB5HU | EB-5 High Unemployment Set-Aside |
-| EB5I | EB-5 Infrastructure Set-Aside |
+The full lists, with the bulletin's own row labels, are in `src/pipeline/codes.py`.
 
-### Family-Based
-| Code | Description |
-|---|---|
-| F1 | F1 Unmarried Sons/Daughters of US Citizens |
-| F2A | F2A Spouses and Children of LPRs |
-| F2B | F2B Unmarried Sons/Daughters (21+) of LPRs |
-| F3 | F3 Married Sons/Daughters of US Citizens |
-| F4 | F4 Brothers/Sisters of US Citizens |
-
----
-
-## Country / Chargeability Codes
-
-| Code | Description |
-|---|---|
-| ROW | All Chargeability Areas Except Those Listed (Rest of World) |
-| IND | India |
-| CHN | China (mainland-born) |
-| MEX | Mexico |
-| PHL | Philippines |
+- EB-5 changed in May 2022. `EB5NR` and `EB5RC` (non-regional and regional center) end in April 2022.
+  `EB5U`, `EB5R`, `EB5HU` and `EB5I` start in May 2022. They are not joined into one series.
+- `NCA` (El Salvador, Guatemala and Honduras) and `VNM` (Vietnam) had their own columns for some years.
+  Outside those years, `ROW` applies to them.
 
 ---
 

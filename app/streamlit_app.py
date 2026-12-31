@@ -30,13 +30,8 @@ df = load_timeseries()
 if df is None:
     st.error(
         "**Dataset not found.** "
-        "Run the data pipeline to download and parse visa bulletin data:\n\n"
-        "```bash\n"
-        "# Scrape HTML bulletins (FY2015–present, ~10–15 min):\n"
-        "python -m src.pipeline.build_dataset --html-only\n\n"
-        "# Or full pipeline including pre-2015 PDFs (requires manual PDF download):\n"
-        "python -m src.pipeline.build_dataset\n"
-        "```"
+        "Build it with:\n\n"
+        "```bash\npython -m src.pipeline.load_bulletins --accept-changes\n```"
     )
 else:
     last_year = int(df["bulletin_year"].max())
@@ -58,7 +53,7 @@ st.divider()
 st.markdown("""
 **GreenCard Compass** is an open-source tool for predicting when your
 immigrant visa priority date will become current, using historical data from
-the US Department of State Visa Bulletin (FY1992–present).
+the US Department of State Visa Bulletin.
 
 ### How to use this app
 
@@ -71,10 +66,10 @@ Use the **sidebar** to navigate between pages:
 
 ### How the data is collected
 
-Priority date data is scraped from the official
-[US Department of State Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html)
-each time the pipeline runs. Bulletins since FY2015 are parsed from HTML;
-earlier bulletins require pre-downloaded PDFs.
+The dates are those of the official
+[Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html),
+read from a [public-domain copy](https://github.com/armanckeser/visa-bulletin-data) and checked for
+errors. Final Action Dates start in October 2014, and Dates for Filing in October 2015.
 
 ### Methodology (v0.1 — Baseline)
 

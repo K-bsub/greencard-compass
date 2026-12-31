@@ -63,7 +63,7 @@ def _load_timeseries(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"Bulletin timeseries not found: {path}\n"
-            "Run: python -m src.pipeline.build_dataset"
+            "Run: python -m src.pipeline.load_bulletins --accept-changes"
         )
     df = pd.read_csv(path)
     df["priority_date"] = pd.to_datetime(df["priority_date"], errors="coerce").dt.date

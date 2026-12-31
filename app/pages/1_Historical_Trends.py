@@ -37,7 +37,7 @@ st.set_page_config(
 st.title("📈 Historical Priority Date Trends")
 st.caption(
     "Explore how employment-based and family-based visa priority dates have "
-    "moved since FY1992. Data sourced from the US Department of State Visa Bulletin."
+    "moved: Final Action Dates since October 2014, Dates for Filing since October 2015."
 )
 
 # ---------------------------------------------------------------------------
@@ -50,7 +50,7 @@ if df is None:
     st.error(
         "**No data found.** "
         "Run the data pipeline first:\n\n"
-        "```bash\npython -m src.pipeline.build_dataset --html-only\n```"
+        "```bash\npython -m src.pipeline.load_bulletins --accept-changes\n```"
     )
     st.stop()
 
@@ -70,7 +70,7 @@ with st.sidebar:
         "Table type",
         options=available_table_types,
         format_func=lambda x: TABLE_TYPE_LABELS.get(x, x),
-        index=0,
+        index=available_table_types.index("FAD"),
     )
 
     available_categories = sorted(df["category"].unique())

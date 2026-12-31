@@ -35,8 +35,11 @@ def test_no_forecast_from_too_little_data():
 
 
 @pytest.mark.xfail(reason="Plan problem 3, week 10: forecasts ignore the latest cutoff")
-def test_forecast_starts_near_the_latest_cutoff(bulletins):
-    series = bulletins.query("table_type == 'FAD' and category == 'EB2' and chargeability == 'IND'")
-    latest = series.sort_values(["bulletin_year", "bulletin_month"])["priority_date"].iloc[-1]
-    first = RollingOLSModel().fit(series).predict(1)["predicted_date"][0]
-    assert abs((first - latest).days) <= 60
+def test_forecasts_start_near_the_latest_cutoff(bulletins):
+    far = []
+    for name, series in bulletins.groupby(["table_type", "category", "chargeability"]):
+        latest = series.sort_values(["bulletin_year", "bulletin_month"])["priority_date"].iloc[-1]
+        forecast = RollingOLSModel().fit(series).predict(1)
+        if pd.notna(latest) and len(forecast) and abs((forecast["predicted_date"][0] - latest).days) > 60:
+            far.append(name)
+    assert not far, f"{len(far)} series"

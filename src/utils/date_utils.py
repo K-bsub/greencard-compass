@@ -8,52 +8,35 @@ The Visa Bulletin uses three special values in addition to actual dates:
 """
 
 from datetime import date
-from dateutil import parser as dateutil_parser
 import re
 
-
-# Sentinel date used to represent "Current" (very far future, so priority date
-# comparisons always evaluate as "current is ahead of any real priority date")
-CURRENT_SENTINEL = date(9999, 12, 31)
-
-# Sentinel for "Unavailable" -- no visas available
-UNAVAILABLE_SENTINEL = None
+_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+_DATE = re.compile(r"(\d{1,2})[ -]?([A-Z]{3})[ -]?(\d{4}|\d{2})")
 
 
 def parse_bulletin_date(raw: str) -> tuple:
     """
-    Parse a raw date string from the Visa Bulletin into a structured tuple.
-
-    Args:
-        raw: Raw string from the bulletin table cell (e.g., '01JAN18', 'C', 'U', 'c', 'u')
+    Read one cell of the bulletin.
 
     Returns:
-        Tuple of (priority_date, is_current, is_unavailable) where:
-          - priority_date: datetime.date or None
-          - is_current: True if the cell value was 'C'
-          - is_unavailable: True if the cell value was 'U'
+        (priority_date, is_current, is_unavailable). The date is None for C and U.
+
+    Raises:
+        ValueError: the cell is not a date, C or U. A wrong date is worse than no
+        update, so nothing is guessed.
     """
-    if raw is None:
+    cell = (raw or "").strip().upper()
+    if cell in ("C", "CURRENT"):
+        return None, True, False
+    if cell in ("U", "UNAVAILABLE"):
         return None, False, True
-
-    cleaned = raw.strip().upper()
-
-    if cleaned in ("C", "CURRENT"):
-        return CURRENT_SENTINEL, True, False
-
-    if cleaned in ("U", "UNAVAILABLE", "UNAV"):
-        return UNAVAILABLE_SENTINEL, False, True
-
-    # Try to parse as date -- DOS uses formats like '01JAN18', '01JAN2018', '01-JAN-2018'
-    # Normalize: insert space between day and month for dateutil
-    normalized = re.sub(r"(\d{1,2})([A-Z]{3})", r"\1 \2", cleaned)
-    try:
-        parsed = dateutil_parser.parse(normalized, dayfirst=True)
-        return parsed.date(), False, False
-    except (ValueError, OverflowError):
-        pass
-
-    return None, False, True  # Treat unparseable as unavailable
+    match = _DATE.fullmatch(cell)
+    if not match or match.group(2) not in _MONTHS:
+        raise ValueError(f"Not a bulletin date: {raw!r}")
+    year = int(match.group(3))
+    if year < 100:
+        year += 1900 if year >= 50 else 2000
+    return date(year, _MONTHS.index(match.group(2)) + 1, int(match.group(1))), False, False
 
 
 def date_to_int(d) -> int:

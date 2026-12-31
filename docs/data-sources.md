@@ -1,6 +1,6 @@
 # Data Sources: GreenCard Compass
 
-**Last Updated:** February 2026
+**Last Updated:** December 30, 2026
 
 ---
 
@@ -12,26 +12,26 @@
 |---|---|
 | Publisher | US Department of State, Bureau of Consular Affairs |
 | URL | https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html |
-| Coverage | FY1992-present (monthly) |
-| Format | HTML tables (FY2015-present); plain text / PDF (pre-2015) |
-| Update frequency | Monthly (typically published 8th-15th of preceding month) |
+| Coverage here | Final Action Dates since October 2014, Dates for Filing since October 2015 |
+| Update frequency | Monthly, usually in the middle of the month before |
 | License | US government public domain |
-| Access method | Web scraping (HTML) + PDF parsing (historical) |
 
-**Contents:**
-- Table A: Final Action Dates - per preference category x chargeability country
-- Table B: Dates for Filing - per preference category x chargeability country (FY2015-present; not always activated by USCIS)
-- Both Employment-Based (EB-1 through EB-5) and Family-Based (F1, F2A, F2B, F3, F4) categories
+**How it is read:** travel.state.gov does not serve bulletins to scripts, so
+`src/pipeline/load_bulletins.py` reads
+[armanckeser/visa-bulletin-data](https://github.com/armanckeser/visa-bulletin-data) (data CC0, code
+MIT). `data/processed/bulletin_source.json` names the exact version used. The 12 bulletins from
+October 2014 to September 2015 are in `data/raw/bulletins/fy2015_final_action.csv`, read from
+travel.state.gov in March 2026. They have no Dates for Filing (the table did not exist yet), and lack
+the rows for religious workers and for EB-5 targeted areas.
 
-**Notes:**
-- "C" (Current) and "U" (Unavailable) require special handling; see `docs/methodology.md`
-- HTML table structure changed several times between FY1992 and present; scraper must handle variations
-- Pre-2015 PDFs vary in quality; some may require OCR
+**Checked on December 30, 2026:**
+- All 131 bulletins that the source keeps as web pages were read again with
+  `src/pipeline/parse_bulletin_page.py`. All 19,641 cells were the same.
+- The 5 it keeps as PDFs (August to November 2026 and January 2027) were compared by row. All were the same.
+- One correction is made on loading. From June 2022 the source files the row "5th Unreserved
+  (including C5, T5, I5, R5)" under a code meant for May 2022 only.
 
-**Existing open-source parsers (reference/starting point):**
-- https://github.com/DavidBellamy/visa_dates - Python scraper, auto-updated weekly, CSV output
-- https://github.com/sandrotosi/uscis-visa-bulletin - FY2016+, structured data
-- https://github.com/hminaya/visa - PDF-to-CSV pipeline
+**The update stops** on an unknown row, country or cell, a missing month, or a change to a past bulletin.
 
 ---
 

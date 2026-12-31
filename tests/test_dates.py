@@ -30,8 +30,7 @@ def test_unavailable(cell):
     assert parse_bulletin_date(cell) == (None, False, True)
 
 
-@pytest.mark.xfail(reason="Plan problem 8, week 2: unreadable cells become Unavailable, or a wrong date")
-@pytest.mark.parametrize("cell", ["", "see note", "32JAN18", "01JAN"])
+@pytest.mark.parametrize("cell", ["", None, "see note", "32JAN18", "31FEB18", "01JAN", "2014", "01JUN018"])
 def test_unreadable_cells_are_rejected(cell):
     with pytest.raises(ValueError):
         parse_bulletin_date(cell)

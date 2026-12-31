@@ -11,38 +11,13 @@ from typing import Optional
 import pandas as pd
 import streamlit as st
 
+from src.pipeline.codes import CATEGORIES, COUNTRIES, TABLES
+
 TIMESERIES_PATH = Path("data/processed/bulletin_timeseries.csv")
 
-# Human-readable labels for the UI dropdowns
-CATEGORY_LABELS: dict[str, str] = {
-    "EB1":  "EB-1 (Priority Workers)",
-    "EB2":  "EB-2 (Advanced Degree / Exceptional Ability)",
-    "EB3S": "EB-3 Skilled Workers & Professionals",
-    "EB3O": "EB-3 Other Workers",
-    "EB4":  "EB-4 Special Immigrants",
-    "EB5U": "EB-5 Unreserved",
-    "EB5R": "EB-5 Rural Set-Aside",
-    "EB5HU":"EB-5 High Unemployment Set-Aside",
-    "EB5I": "EB-5 Infrastructure Set-Aside",
-    "F1":   "F-1 Unmarried Sons/Daughters of US Citizens",
-    "F2A":  "F-2A Spouses & Children of LPRs",
-    "F2B":  "F-2B Unmarried Sons/Daughters (21+) of LPRs",
-    "F3":   "F-3 Married Sons/Daughters of US Citizens",
-    "F4":   "F-4 Brothers/Sisters of US Citizens",
-}
-
-CHARGEABILITY_LABELS: dict[str, str] = {
-    "ROW": "All Countries (Rest of World)",
-    "IND": "India",
-    "CHN": "China (mainland-born)",
-    "MEX": "Mexico",
-    "PHL": "Philippines",
-}
-
-TABLE_TYPE_LABELS: dict[str, str] = {
-    "FAD": "Final Action Dates (Table A)",
-    "DFF": "Dates for Filing (Table B)",
-}
+CATEGORY_LABELS = CATEGORIES
+CHARGEABILITY_LABELS = COUNTRIES
+TABLE_TYPE_LABELS = TABLES
 
 
 @st.cache_data(ttl=3600, show_spinner="Loading visa bulletin data...")
@@ -79,6 +54,13 @@ def load_models(window: int = 36, horizon: int = 24):
 
     from src.models.baseline_ols import fit_all_series
     return fit_all_series(df, window=window, horizon=horizon)
+
+
+def in_latest_bulletin(df: pd.DataFrame) -> pd.DataFrame:
+    """Only the series that the latest bulletin still has, with their whole history."""
+    key = ["table_type", "category", "chargeability"]
+    month = df["bulletin_year"] * 12 + df["bulletin_month"]
+    return df.merge(df.loc[month == month.max(), key], on=key)
 
 
 def get_series(
