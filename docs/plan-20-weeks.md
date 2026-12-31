@@ -1,0 +1,188 @@
+# 20-week plan: GreenCard Compass on the web
+
+**Written:** December 30, 2026
+**Runs:** January 4 to May 23, 2027
+**Replaces:** Phases 2 and 3 of [project-plan.md](project-plan.md)
+
+## Goal
+
+A free public website that runs without your laptop and updates itself each month. It has three pages:
+
+1. **Dates**: the latest month's cutoff dates, and the history of any table, category and country.
+2. **Predictor**: when a priority date may become current, as a range with a stated track record.
+3. **Help**: how to read the dates, how the forecast works, and its limits.
+
+The site goes public in **week 8** with history and latest dates. The predictor follows in **week 16**,
+after its forecasts have been tested.
+
+## Main decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Hosting | GitHub Pages | Free, no server. The repository is already public. |
+| Updates | GitHub Actions, daily check | Rebuilds only when a new bulletin appears. |
+| Front end | New: plain HTML, CSS and JavaScript, no build step | Streamlit needs a running server, so it cannot run on Pages. RewildFinder already works this way. |
+| Look | RewildFinder's `site.css`, Lexend Deca, header, cards and help layout | Yours to reuse. Use a different accent color so the two sites are easy to tell apart. |
+| Pipeline | Keep Python, rebuild parts of it | The date parsing is sound. The table detection, models and features are not. |
+| Forecasts | Computed in Actions, saved as JSON | The browser only looks up the answer. A visitor's priority date never leaves their device. |
+| Streamlit app | Keep until week 8, then delete | It is useful for comparison while the new pages are built. |
+
+```
+bulletin data ─┐
+USCIS inventory ├─> GitHub Actions: check, build, test, forecast ─> JSON ─> GitHub Pages
+FRED, events ──┘
+```
+
+## The largest risk: getting new bulletins
+
+travel.state.gov now shows a Cloudflare bot check. On December 30, 2026 it answered a script with
+error 403, and also stopped the browser in Claude. Other projects report the same from GitHub Actions.
+The current scraper therefore can't be relied on, and this plan does not try to get around the check.
+
+| Route | Use | Weakness |
+|---|---|---|
+| [armanckeser/visa-bulletin-data](https://github.com/armanckeser/visa-bulletin-data) (data CC0, code MIT) | Main source. Both tables, October 2015 to January 2027. | One volunteer runs it, and it faces the same block. |
+| You save the bulletin from your own browser into `data/raw/bulletins/` | Backup, about five minutes a month. The Action does the rest. | Needs you. |
+| The State Department's email subscription | Tells you a bulletin is out | Must be confirmed. The address I found is from 2006. |
+
+**Checked:** all 7,075 Final Action cells that our data and the CC0 data share are identical.
+
+## How far back the history can go
+
+The app says "FY1992 to present". That is not true today, and I found no source that supports it.
+
+| Table | In the app now | Available now | Possible |
+|---|---|---|---|
+| Final Action Dates | October 2014 to April 2026 | to January 2027 | Employment from about 2003, and family if old bulletins are saved from a browser |
+| Dates for Filing | None | October 2015 to January 2027 | Nothing earlier. The table began in October 2015. |
+
+[koshiyomi/visa-bulletin-tracker](https://github.com/koshiyomi/visa-bulletin-tracker) has employment
+dates from about 2003, with gaps. It shows no license, so use it only to check our own work unless its
+owner agrees to more. The site will state the true first month for each series.
+
+## Problems found
+
+### Wrong answers shown to people
+
+| # | Problem | Evidence | Fix in week |
+|---|---|---|---|
+| 1 | **Forecasts are worse than assuming no change.** | Backtest median error 12 months ahead: 350 days, against 273 for no change. One month ahead: 178 against 16. | 10 to 14 |
+| 2 | **The "90%" band is far too narrow.** It covers the uncertainty of the trend line, not of a future date. | It held the real date 28% of the time at 1 month and 17% at 12 months. | 10 to 14 |
+| 3 | **Forecasts don't start from the latest cutoff.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
+| 4 | **The dates are nine months old.** | The app shows EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
+| 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in `2_Priority_Date_Predictor.py` | 12 |
+
+### Crashes and missing data
+
+| # | Problem | Evidence | Fix in week |
+|---|---|---|---|
+| 6 | **The Predictor crashes for 24 of 70 choices**, every one that is Current now. | `NaTType does not support strftime`, for example EB-1 Rest of World | 12 |
+| 7 | **Dates for Filing is missing entirely.** | 0 of 8,365 rows. Likely cause: `_classify_table` reads the page's heading instead of the table's, labels both tables Final Action, and the duplicates are dropped. | 2 |
+| 8 | **Unreadable cells are saved as "Unavailable", or as a wrong date,** with no warning. | `32JAN18` becomes January 18, 2032 in `parse_bulletin_date` | 2 |
+| 9 | **Some rows overwrite each other or are lost**, such as EB-4 religious workers and older EB-5 types. | The CC0 data keeps them apart | 2 |
+| 10 | **Original bulletins are not kept**, so parsing can't be repeated. | `data/raw/bulletins/` is empty | 4 |
+
+### Phase 2 code that isn't ready
+
+| # | Problem | Fix in week |
+|---|---|---|
+| 11 | `fetch_uscis_inventory.py` looks at a page that links to I-485 performance data, not the inventory by country and priority date. It was never run. | 11 |
+| 12 | `retrogression_flag` and two related features contain the month being predicted. A model would score well in tests and fail in use. | 11 |
+| 13 | GDP and recession data are used before they were published. The GDP "lag" is one month, not one quarter. | 11 |
+| 14 | Political data misses the October to November 2025 shutdown, and changes presidents on January 1 instead of January 20. 70 rows have no values because the file ends in March 2026. | 11 |
+| 15 | `cap_calculator.py` has wrong family shares (F4 is 65,000 of 226,000, about 29%, not 10%). It applies the country limit to a whole category, and assumes 140,000 employment visas when FY2026 had 186,317. | 11 |
+| 16 | The methodology describes a different model (12 months of changes) from the one in the code (36 months of levels). | 15 |
+
+### Security and upkeep
+
+| # | Problem | Fix in week |
+|---|---|---|
+| 17 | **A GitHub token was stored in plain text** in this repository's remote address and in the local Claude settings. It is not in any commit, and a test now checks for tokens. Revoke it on GitHub. | 1 |
+| 18 | There were no tests, and package versions weren't pinned. **Fixed.** | 1 |
+| 19 | `.claude/settings.local.json` wasn't ignored, so a broad commit would have published it. **Fixed.** | 1 |
+| 20 | The Phase 2 work existed only on this laptop. **Committed.** `features.csv` is left out: it is rebuilt by a script, and holds the errors in problem 12. | 1 |
+
+## Weekly schedule
+
+### Part 1: Safe data (weeks 1 to 4)
+
+| Week | Starts | Work | Done when |
+|---|---|---|---|
+| 1 | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
+| 2 | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
+| 3 | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
+| 4 | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
+
+### Part 2: Public site with history (weeks 5 to 8)
+
+| Week | Starts | Work | Done when |
+|---|---|---|---|
+| 5 | Feb 1 | Page shell from RewildFinder. Export one small JSON file per series. Deploy to Pages without announcing it. | A page loads from Pages |
+| 6 | Feb 8 | Dates page: three selectors, a step chart, gaps for Current and Unavailable, and the same data as a table. The address keeps the selection so it can be shared. | All series display |
+| 7 | Feb 15 | Latest month: every category and country in one table, with the change since last month. State which table USCIS accepts for filing. | It matches the official bulletin |
+| 8 | Feb 22 | First help pages. Test on phones and by keyboard. Delete Streamlit. **Launch 1.** | The site is public without a predictor |
+
+### Part 3: Forecasts that are tested (weeks 9 to 14)
+
+| Week | Starts | Work | Done when |
+|---|---|---|---|
+| 9 | Mar 1 | Older history: add what the week 4 trial supports. | Each series states its first month |
+| 10 | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
+| 11 | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
+| 12 | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
+| 13 | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
+| 14 | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
+
+### Part 4: Predictor, help and launch (weeks 15 to 20)
+
+| Week | Starts | Work | Done when |
+|---|---|---|---|
+| 15 | Apr 12 | Finish the help: reading the bulletin, using the predictor, method, track record, limits, sources, questions. | The method page matches the code |
+| 16 | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
+| 17 | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
+| 18 | May 3 | Fix what they found. Ask an immigration attorney to read the help, if you know one. | No serious problem is open |
+| 19 | May 10 | Automatic scorecard: last month's forecast against the real date. Practice a failed update and a manual one. | Both recoveries work |
+| 20 | May 17 | Accessibility and speed checks, README, changelog. **Version 1.0.** | A month passes with no work beyond the comparison |
+
+## The predictor
+
+**What it shows**, for a table, category, country and priority date:
+
+- The likely month, and an 80% range such as "between March 2028 and June 2030".
+- The chance of being current within 1, 2 and 5 years.
+- The chance that the cutoff moves backward in the next 12 months.
+- How far off past forecasts were for that series.
+
+**Variables, most promising first.** Each one stays only if it lowers the error on the test bench.
+
+| Variable | Why it may help | Concern |
+|---|---|---|
+| Past movement and month of the fiscal year | Dates often jump in October and stall by summer | None |
+| Dates for Filing minus Final Action | Shows where the State Department expects to go | Starts in 2015 |
+| USCIS inventory by priority date | Counts the people ahead in line | Leaves out applicants abroad |
+| Yearly visa limits | FY2026 had 46,317 more employment visas than the usual minimum | Known late |
+| Presidential proclamations, shutdowns | Recent large moves followed policy changes | Few past examples |
+| Unemployment, GDP | More hiring means more petitions, years later | Weak and slow |
+| Party control | Discussed earlier | Three changes of president since 2015. A model could learn coincidence. |
+
+**Decision point, week 14.** Publish the richer model only if it beats "no change" and the best simple
+model at both 6 and 12 months, and its 80% range holds the real date 75% to 85% of the time. Otherwise
+publish the simple model with honest ranges. The Hidden Markov Model and the ensemble in the old plan are
+dropped unless the test bench shows a need for them.
+
+Even good forecasts will miss policy changes. F-2A moved almost three years between April 2026 and
+January 2027, and nothing in the past dates would have shown that.
+
+## If time runs short
+
+Cut in this order: older history (week 9), party control and FRED (week 11), the richer model (week 13).
+Do not cut the test bench, the data checks or the help.
+
+## Decisions made
+
+1. **Older history:** show employment history before 2014 even if family dates can't be found, if the
+   week 4 trial goes well.
+2. **Monthly check:** you compare about five cells with the official bulletin each month.
+3. **Pace:** one work session and one review a week.
+4. **Address:** `k-bsub.github.io/greencard-compass` unless you choose a custom domain, which costs a
+   little each year.

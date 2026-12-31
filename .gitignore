@@ -65,3 +65,9 @@ htmlcov/
 
 # mypy
 .mypy_cache/
+
+# Local Claude Code settings: they hold machine paths, and can hold secrets
+.claude/
+
+# Built by src/pipeline/build_features.py
+data/processed/features.csv

@@ -50,7 +50,8 @@ greencard-compass/
 ```bash
 git clone https://github.com/K-bsub/greencard-compass.git
 cd greencard-compass
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
+python -m pytest
 streamlit run app/streamlit_app.py
 ```
 

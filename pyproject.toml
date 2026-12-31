@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "greencard-compass"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []  # managed via requirements.txt
 
 [tool.setuptools.packages.find]
@@ -14,3 +14,10 @@ include = ["src*", "app*"]
 
 [tool.setuptools.package-dir]
 "" = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# A test marked xfail describes a known bug. When the bug is fixed the test
+# fails until the mark is removed, so the mark can't outlive the bug.
+xfail_strict = true
