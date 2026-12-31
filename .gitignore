@@ -72,9 +72,6 @@ htmlcov/
 # Local Claude Code settings: they hold machine paths, and can hold secrets
 .claude/
 
-# Built by src/pipeline/build_features.py
-data/processed/features.csv
-
 # Browsers add this folder when a page is saved as "Webpage, Complete"
 data/raw/bulletins/*_files/
 

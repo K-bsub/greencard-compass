@@ -32,14 +32,14 @@
 **Goal:** Better predictions with uncertainty quantification
 
 **Tasks:**
-- [ ] *(written, never run)* Fetch USCIS quarterly I-485 pending inventory (`src/pipeline/fetch_uscis_inventory.py`)
-- [ ] *(written, never run)* Integrate FRED macroeconomic data (`src/pipeline/fetch_fred_data.py`)
-- [x] Build political context CSV (`data/raw/political_context/`)
-- [x] Feature engineering pipeline (`src/pipeline/build_features.py`)
+- [x] Fetch the USCIS I-485 pending inventory (now `src/pipeline/inventory.py`)
+- [x] Economic data (now `src/pipeline/economy.py`)
+- [x] Political events (now `data/raw/events.csv`)
+- [x] Variables for the models (now `src/models/variables.py`)
 - [ ] ARIMAX model with fiscal-year seasonality (`src/models/arimax_model.py`)
 - [ ] Hidden Markov Model for regime detection (`src/models/hmm_model.py`)
 - [ ] Retrogression binary classifier (`src/models/retrogression_classifier.py`)
-- [ ] Rule-based annual cap constraint calculator (`src/utils/cap_calculator.py`)
+- [ ] *(dropped)* Rule-based annual cap constraint calculator
 - [ ] Ensemble combining all models (`src/models/ensemble.py`)
 - [ ] Walk-forward validation analysis (`analysis/notebooks/03_model_evaluation.ipynb`)
 - [ ] Add confidence intervals and retrogression risk to Streamlit app

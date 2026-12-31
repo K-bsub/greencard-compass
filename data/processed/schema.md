@@ -1,6 +1,6 @@
 # Data Schema: GreenCard Compass
 
-**Last Updated:** February 2026
+**Last Updated:** December 2026
 
 ---
 
@@ -20,42 +20,26 @@ One row per cell of each bulletin. Built by `src/pipeline/load_bulletins.py`.
 
 ---
 
-## `data/processed/i485_pending.csv`
+## `data/processed/inventory.csv`
 
-USCIS quarterly I-485 pending inventory by category and country.
+People waiting for an employment green card inside the United States. Built by `src/pipeline/inventory.py`.
 
-| Column | Type | Description |
-|---|---|---|
-| `report_year` | int | Calendar year of report |
-| `report_quarter` | int | Quarter (1-4) |
-| `category` | str | Preference category code |
-| `chargeability` | str | Country code |
-| `pending_count` | int | Number of pending I-485 applications |
-| `source_url` | str | URL of USCIS report |
-
----
-
-## `data/processed/macro_features.csv`
-
-Monthly macroeconomic and political context features.
-
-| Column | Type | Description |
-|---|---|---|
-| `year` | int | Calendar year |
-| `month` | int | Calendar month (1-12) |
-| `wh_party` | int | 0=Democrat, 1=Republican in White House |
-| `senate_majority` | int | 0=Democrat, 1=Republican |
-| `house_majority` | int | 0=Democrat, 1=Republican |
-| `eo_restrictive` | int | 1 if restrictive immigration EO active |
-| `gov_shutdown` | int | 1 if government shutdown active |
-| `unemployment_rate` | float | FRED UNRATE (%) |
-| `gdp_growth_qoq` | float | FRED A191RL1Q225SBEA (%) |
-| `recession` | int | 1 if NBER recession active |
+| Column | Type | Description | Example |
+|---|---|---|---|
+| `as_of` | date | The day of the USCIS report. `reports.csv` says when it came out | 2026-10-05 |
+| `category`, `chargeability` | str | Codes from `src/pipeline/codes.py`. `EB5` is every kind of EB-5, until 2019. `EB5SA` is its three set asides, in some reports of 2024 | EB2, IND |
+| `priority` | str | Month of the priority date. `<2017-03` is every March before 2017 | 2014-03 |
+| `pending` | int | People waiting | 188 |
+| `hidden` | int | How many numbers from 1 to 10 USCIS hides here. They are not in `pending` | 0 |
 
 ---
 
-## `data/raw/political_context/political_context.csv`
+## `data/processed/economy.csv`
 
-Raw political context data (manually curated).
+What was public on the first day of each month. Built by `src/pipeline/economy.py`, which explains the columns.
 
-See `docs/political-features.md` for full schema and encoding guidance.
+---
+
+## `data/raw/visa_limits.csv` and `data/raw/events.csv`
+
+Made by hand. See section 7 of [data-sources.md](../../docs/data-sources.md).

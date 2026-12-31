@@ -7,8 +7,8 @@
 ## File and Folder Naming
 
 - Use `kebab-case` for documentation files: `data-sources.md`, `project-plan.md`
-- Use `snake_case` for Python files: `scrape_bulletin.py`, `baseline_ols.py`
-- Use `snake_case` for CSV/data files: `bulletin_timeseries.csv`, `political_context.csv`
+- Use `snake_case` for Python files: `load_bulletins.py`, `variables.py`
+- Use `snake_case` for CSV/data files: `bulletin_timeseries.csv`, `visa_limits.csv`
 - Use descriptive prefixes for numbered notebooks: `01_eda.ipynb`, `02_feature_engineering.ipynb`
 
 ---
