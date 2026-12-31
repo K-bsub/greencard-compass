@@ -10,7 +10,7 @@ dependencies = []  # managed via requirements.txt
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*", "app*"]
+include = ["src*"]
 
 [tool.setuptools.package-dir]
 "" = "."

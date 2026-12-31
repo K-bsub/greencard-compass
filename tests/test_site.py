@@ -175,3 +175,8 @@ def test_the_example_in_the_help_is_true(exported):
     series = load(exported / "series/FAD-EB2-IND.json")
     year, month = map(int, series["first"].split("-"))
     assert series["values"][2027 * 12 + 1 - year * 12 - month] == "2014-03-01"
+
+
+def test_search_engines_may_list_every_page_but_404():
+    for name, page in PAGES.items():
+        assert ("noindex" in page) == (name == "404.html"), name

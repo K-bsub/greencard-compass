@@ -41,7 +41,6 @@ venv.bak/
 # Secrets and API keys
 .env
 secrets.toml
-.streamlit/secrets.toml
 
 # OS
 .DS_Store

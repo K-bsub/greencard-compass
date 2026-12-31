@@ -15,6 +15,3 @@ fredapi==0.5.2
 # Forecasts
 statsmodels==0.14.5
 
-# The current app, until the website replaces it
-streamlit==1.51.0
-plotly==6.3.0

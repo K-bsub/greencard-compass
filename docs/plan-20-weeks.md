@@ -86,7 +86,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 2 | **The "90%" band is far too narrow.** It covers the uncertainty of the trend line, not of a future date. | It held the real date 28% of the time at 1 month and 17% at 12 months. | 10 to 14 |
 | 3 | **Forecasts don't start from the latest cutoff.** | EB-2 India's first forecast month is 251 days before the current cutoff. 23 of 46 series drop back more than 30 days. | 10 |
 | 4 | **The dates were nine months old. Fixed.** | The app showed EB-2 India at July 15, 2014. The January 2027 cutoff is March 1, 2014, so some people are told they are current when they are not. | 2 |
-| 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in `2_Priority_Date_Predictor.py` | 12 |
+| 5 | **A priority date equal to the cutoff counts as current.** The bulletin requires an earlier date. | `<=` in the old Predictor, deleted in week 8 | 12 |
 
 ### Crashes and missing data
 
@@ -136,7 +136,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 5 (done) | Feb 1 | Page shell from RewildFinder. Export one small JSON file per series. Deploy to Pages without announcing it. | A page loads from Pages |
 | 6 (done) | Feb 8 | Dates page: three selectors, a step chart, gaps for Current and Unavailable, and the same data as a table. The address keeps the selection so it can be shared. | All series display |
 | 7 (done) | Feb 15 | Latest month: every category and country in one table, with the change since last month. State which table USCIS accepts for filing. | It matches the official bulletin |
-| 8 | Feb 22 | First help pages. Test on phones and by keyboard. Delete Streamlit. **Launch 1.** | The site is public without a predictor |
+| 8 (done) | Feb 22 | First help pages. Test on phones and by keyboard. Delete Streamlit. **Launch 1.** | The site is public without a predictor |
 
 ### Part 3: Forecasts that are tested (weeks 9 to 14)
 
