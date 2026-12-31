@@ -1,11 +1,13 @@
 """
 Read the four tables of a saved Visa Bulletin web page (October 2015 onward).
 
-The page must be a file: travel.state.gov does not serve bulletins to scripts.
+The page must be a file that a person saved: travel.state.gov does not serve bulletins to scripts.
 Anything unexpected raises an error instead of being skipped.
 """
 
 import re
+from datetime import datetime
+from pathlib import Path
 
 from bs4 import BeautifulSoup
 
@@ -15,6 +17,9 @@ from src.utils.date_utils import parse_bulletin_date
 # Each table's title is in the text before it, such as "A. FINAL ACTION DATES FOR
 # FAMILY-SPONSORED PREFERENCE CASES". The notes around it can name either table too.
 _TITLE = re.compile(r"\b(FINAL ACTION DATES|DATES FOR FILING)\s+(?:(?:FOR|OF)\s+)?(?:FAMILY|EMPLOYMENT)", re.I)
+
+
+_PAGE_TITLE = re.compile(r"Visa Bulletin for ([A-Z]+ \d{4})", re.I)
 
 
 def _text(element) -> str:
@@ -34,7 +39,18 @@ def _table_type(table) -> str:
     return "FAD" if titles[-1].upper().startswith("FINAL") else "DFF"
 
 
-def parse_page(html: str, year: int, month: int) -> list[dict]:
+def read_page(path: Path) -> list[dict]:
+    """The cells of a saved page. The month comes from the page's title, not the file's name."""
+    html = path.read_bytes()
+    title = BeautifulSoup(html, "lxml").title
+    match = _PAGE_TITLE.fullmatch(_text(title)) if title else None
+    if not match:
+        raise ValueError("The page's title is not 'Visa Bulletin For (month) (year)'")
+    month = datetime.strptime(match.group(1).title(), "%B %Y")
+    return parse_page(html, month.year, month.month)
+
+
+def parse_page(html: str | bytes, year: int, month: int) -> list[dict]:
     """One dict per cell of the four tables."""
     records = []
     found = []

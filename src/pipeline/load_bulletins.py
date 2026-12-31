@@ -8,6 +8,9 @@ October 2015 onward comes from armanckeser/visa-bulletin-data (CC0). The 12 bull
 before it come from data/raw/bulletins/fy2015_final_action.csv, which this project read
 from travel.state.gov in March 2026.
 
+Bulletins that you saved from your browser, data/raw/bulletins/*.html, are the backup. They
+fill in months that the source does not have yet, and check the months that it has.
+
 The update stops, and writes nothing, if the source has an unknown code, a cell that is
 not a date, C or U, a missing month, a table with other rows or columns than the month
 before, or a change to a past bulletin.
@@ -24,11 +27,13 @@ import pandas as pd
 import requests
 
 from src.pipeline.codes import COUNTRIES, EMPLOYMENT, FAMILY
+from src.pipeline.parse_bulletin_page import read_page
 from src.utils.date_utils import calendar_to_fiscal
 
 OUTPUT = Path("data/processed/bulletin_timeseries.csv")
 SOURCE_NOTE = Path("data/processed/bulletin_source.json")
 EARLY = Path("data/raw/bulletins/fy2015_final_action.csv")
+SAVED = Path("data/raw/bulletins")
 
 REPO = "armanckeser/visa-bulletin-data"
 SOURCE_FILE = "data/visa_bulletin.csv"
@@ -126,6 +131,23 @@ def read(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["priority_date"])
 
 
+def saved_pages(folder: Path) -> pd.DataFrame:
+    """The bulletins that were saved from a browser."""
+    records = []
+    for path in sorted(folder.iterdir()):
+        if path.suffix.lower() in (".mhtml", ".mht"):
+            raise BulletinError(f"{path.name}: save the page again as 'Webpage, HTML Only'")
+        if path.suffix.lower() in (".html", ".htm"):
+            try:
+                records += read_page(path)
+            except ValueError as error:
+                raise BulletinError(f"{path.name}: {error}") from error
+    df = pd.DataFrame(records, columns=[*MONTH, *SERIES, *CELL])
+    df["priority_date"] = pd.to_datetime(df["priority_date"])
+    # The same page saved twice is fine. Two versions of one month stop at check().
+    return df.drop_duplicates()
+
+
 # --- Checks --------------------------------------------------------------------------
 
 def _shape(df: pd.DataFrame) -> dict:
@@ -161,14 +183,35 @@ def check(df: pd.DataFrame) -> None:
             raise BulletinError(f"{month_name(number)}: the {kind} {table} table has empty cells")
 
 
-def check_update(old: pd.DataFrame, new: pd.DataFrame) -> int:
-    """Past bulletins are unchanged, and new ones look like the last. Returns how many are new."""
-    key = SERIES + MONTH
-    both = old[key + CELL].merge(new[key + CELL], on=key, how="left", suffixes=("", "_new"), indicator=True)
+def _different(both: pd.DataFrame) -> pd.Series:
+    """Rows of a merge whose two values differ, or that only one side has."""
     changed = both["_merge"] != "both"
     for column in CELL:
         a, b = both[column], both[f"{column}_new"]
         changed |= (a != b) & ~(a.isna() & b.isna())
+    return changed
+
+
+def add_saved(base: pd.DataFrame, pages: pd.DataFrame) -> pd.DataFrame:
+    """Add the saved bulletins that base lacks. The others must be the same as in base."""
+    key = SERIES + MONTH
+    known = month_number(pages).isin(set(month_number(base)))
+    same_months = base[month_number(base).isin(set(month_number(pages)))]
+    both = same_months[key + CELL].merge(pages.loc[known, key + CELL], on=key, how="outer",
+                                         suffixes=("", "_new"), indicator=True)
+    wrong = both[_different(both)]
+    if len(wrong):
+        raise BulletinError(
+            f"The source and the page you saved differ in {len(wrong)} cells, first "
+            f"{wrong.iloc[0][key].to_dict()}. If the official bulletin was corrected, save its page again.")
+    return pd.concat([base, pages[~known]], ignore_index=True) if (~known).any() else base
+
+
+def check_update(old: pd.DataFrame, new: pd.DataFrame) -> int:
+    """Past bulletins are unchanged, and new ones look like the last. Returns how many are new."""
+    key = SERIES + MONTH
+    both = old[key + CELL].merge(new[key + CELL], on=key, how="left", suffixes=("", "_new"), indicator=True)
+    changed = _different(both)
     if changed.any():
         first = both[changed].iloc[0][key].to_dict()
         raise BulletinError(f"{changed.sum()} cells of past bulletins changed or disappeared, first {first}")
@@ -199,8 +242,9 @@ def with_movement(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def build(csv_text: str, early: pd.DataFrame) -> pd.DataFrame:
-    df = pd.concat([early, convert(csv_text)], ignore_index=True)
+def build(base: pd.DataFrame, pages: pd.DataFrame | None = None) -> pd.DataFrame:
+    df = base if pages is None else add_saved(base, pages)
+    df = df[[*MONTH, *SERIES, *CELL]].reset_index(drop=True)
     check(df)
     fiscal = [calendar_to_fiscal(y, m) for y, m in zip(df["bulletin_year"], df["bulletin_month"])]
     df["fiscal_year"], df["fiscal_month"] = zip(*fiscal)
@@ -208,11 +252,24 @@ def build(csv_text: str, early: pd.DataFrame) -> pd.DataFrame:
 
 
 def update(accept_changes: bool = False, write: bool = True) -> str:
-    commit, text = fetch()
-    new = build(text, read(EARLY))
+    old = read(OUTPUT) if OUTPUT.exists() else None
+    pages = saved_pages(SAVED)
+    note = {"source": f"https://github.com/{REPO}"}
+    try:
+        note["commit"], text = fetch()
+        base = pd.concat([read(EARLY), convert(text)], ignore_index=True)
+    except BulletinError as error:
+        # The backup must work without the source: add the saved bulletin to what we have
+        if old is None or not (month_number(pages) > month_number(old).max()).any():
+            raise
+        print(f"Using only the saved pages. {error}")
+        note = json.loads(SOURCE_NOTE.read_text(encoding="utf-8"))
+        base = old
+    new = build(base, pages)
+
     latest = month_name(month_number(new).max())
-    if OUTPUT.exists() and not accept_changes:
-        added = check_update(read(OUTPUT), new)
+    if old is not None and not accept_changes:
+        added = check_update(old, new)
         if not added:
             return f"No new bulletin. The latest is {latest}."
         message = f"{added} new bulletin(s). The latest is {latest}."
@@ -220,7 +277,7 @@ def update(accept_changes: bool = False, write: bool = True) -> str:
         message = f"Built from {month_name(month_number(new).min())} to {latest}, {len(new):,} cells."
     if write:
         new.to_csv(OUTPUT, index=False, lineterminator="\n")
-        note = {"source": f"https://github.com/{REPO}", "commit": commit, "latest_bulletin": latest}
+        note["latest_bulletin"] = latest
         SOURCE_NOTE.write_text(json.dumps(note, indent=2) + "\n", encoding="utf-8", newline="\n")
     return message
 

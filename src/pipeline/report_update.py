@@ -110,7 +110,7 @@ def failed_update(log: str, run_url: str) -> tuple[str, str]:
     ])
 
 
-def late_bulletin(df: pd.DataFrame, today: date) -> tuple[str, str] | None:
+def late_bulletin(df: pd.DataFrame, today: date, repository: str) -> tuple[str, str] | None:
     expected = today.year * 12 + today.month - 1 + (today.day > LATE_AFTER)
     if month_number(df).max() >= expected:
         return None
@@ -118,10 +118,15 @@ def late_bulletin(df: pd.DataFrame, today: date) -> tuple[str, str] | None:
     return f"The {name} bulletin is late", "\n".join([
         f"The data source does not have the {name} bulletin yet.",
         "",
-        f"Please look at the [official page]({OFFICIAL}). If the bulletin is there, the source is behind "
-        "and we need the backup: a copy of the page saved from your browser.",
+        f"Please look at the [official page]({OFFICIAL}). If the bulletin is not there, wait. "
+        "If it is there, add it yourself:",
         "",
-        "This issue closes itself when the bulletin is added.",
+        "1. Open the bulletin in your browser and press Ctrl+S.",
+        "2. Under **Save as type**, choose **Webpage, HTML Only**. Keep the name.",
+        f"3. [Upload the file here](https://github.com/{repository}/upload/main/data/raw/bulletins) "
+        "and choose **Commit changes**.",
+        "",
+        "The update then runs within a few minutes. This issue closes itself when the bulletin is added.",
     ])
 
 
@@ -130,6 +135,7 @@ def late_bulletin(df: pd.DataFrame, today: date) -> tuple[str, str] | None:
 class Issues:
     def __init__(self, repository: str, token: str):
         self.url = f"https://api.github.com/repos/{repository}/issues"
+        self.repository = repository
         self.owner = repository.split("/")[0]
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
         # Only our own: anyone can open an issue with the same title in a public repository
@@ -161,7 +167,7 @@ def report(issues: Issues, succeeded: bool, log: str, run_url: str, today: date)
     df = read(OUTPUT)
     issues.close(lambda title: title == FAILED)
     issues.open(*new_bulletin(df))
-    late = late_bulletin(df, today)
+    late = late_bulletin(df, today, issues.repository)
     issues.close(lambda title: title.endswith(" bulletin is late") and (not late or title != late[0]))
     if late:
         issues.open(*late)

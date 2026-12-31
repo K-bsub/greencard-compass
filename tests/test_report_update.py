@@ -84,7 +84,7 @@ def test_a_late_bulletin_is_reported_once_and_closed_when_it_appears(monkeypatch
     (date(2026, 12, 31), False), (date(2027, 1, 25), False), (date(2027, 1, 26), True), (date(2027, 2, 1), True),
 ])
 def test_when_a_bulletin_is_late(january, today, late):
-    assert bool(late_bulletin(january, today)) == late
+    assert bool(late_bulletin(january, today, "owner/repo")) == late
 
 
 def test_five_values_cover_all_four_tables(january):

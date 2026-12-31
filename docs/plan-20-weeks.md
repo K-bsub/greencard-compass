@@ -50,7 +50,13 @@ CC0 data. One category was filed under a wrong code, and is corrected on loading
 
 ## How far back the history can go
 
-The app says "FY1992 to present". That is not true today, and I found no source that supports it.
+The app said "FY1992 to present", which was not true of its data.
+
+**Found in week 4:** the State Department publishes PDF tables with the history of its cutoff dates, one
+for family and one for employment per country. A search result shows the family table for the Philippines
+starting in fiscal year 1992 and ending in 2023. They have not been read yet. If they are complete, they
+replace the trial of 10 old bulletins, and Final Action Dates could start in 1992. Their years after 2014
+can be checked against our data.
 
 | Table | In the app now | Available now | Possible |
 |---|---|---|---|
@@ -112,7 +118,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 1 (done) | Jan 4 | Revoke the token and set the remote without one. Fix `.gitignore`. Commit current work. Pin packages. Start tests, and run them on every push. | Tests run on GitHub |
 | 2 (done) | Jan 11 | Load the CC0 data. Settle the category codes. Reject unknown rows and unreadable cells. Compare with our data. | Both tables load through January 2027 |
 | 3 (built, first week running) | Jan 18 | Daily Action: fetch, check, commit if new. It opens an issue asking you to compare five cells with the official bulletin. It fails loudly if no bulletin has appeared by the 25th. | It runs unattended for a week |
-| 4 | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
+| 4 (backup built, trial open) | Jan 25 | Backup route: parse a bulletin that you saved. Decide how far back to go, from a trial of 10 old bulletins. | A saved bulletin gives the same rows as the CC0 data |
 
 ### Part 2: Public site with history (weeks 5 to 8)
 

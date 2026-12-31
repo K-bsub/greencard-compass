@@ -3,6 +3,9 @@ name: Update bulletins
 on:
   schedule:
     - cron: "37 13 * * *"  # every day, in the morning in the US
+  push:  # you added a bulletin that you saved
+    branches: [main]
+    paths: ["data/raw/bulletins/**"]
   workflow_dispatch:
     inputs:
       accept_changes:

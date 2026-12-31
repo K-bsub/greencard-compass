@@ -31,7 +31,12 @@ the rows for religious workers and for EB-5 targeted areas.
 - One correction is made on loading. From June 2022 the source files the row "5th Unreserved
   (including C5, T5, I5, R5)" under a code meant for May 2022 only.
 
-**The update stops** on an unknown row, country or cell, a missing month, or a change to a past bulletin.
+**The backup is a page that you save from your browser** into `data/raw/bulletins/` (Ctrl+S, "Webpage,
+HTML Only", any file name). It adds a month that the source lacks, even if the source is gone. If the
+source has the month too, both must agree. The January 2027 page, saved this way, matched all 150 values.
+
+**The update stops** on an unknown row, country or cell, a missing month, a change to a past bulletin, or a
+saved page that differs from the source.
 
 **It runs every day on GitHub** (`.github/workflows/update.yml`), and tells you through issues:
 
@@ -39,7 +44,7 @@ the rows for religious workers and for EB-5 targeted areas.
 |---|---|
 | Check the (month) bulletin | Compare its five values with the official page, then close it |
 | The daily bulletin update failed | Read the message. The issue closes itself when an update works |
-| The (month) bulletin is late | Opens after the 25th. Look at the official page. The issue closes itself when the bulletin is added |
+| The (month) bulletin is late | Opens after the 25th. If the official page has it, save it and upload it with the link in the issue. The issue closes itself when the bulletin is added |
 
 To run it now, or to accept a change to a past bulletin: Actions tab, **Update bulletins**, **Run
 workflow**. New data is committed on GitHub, so pull before you work on your computer. GitHub turns off

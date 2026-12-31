@@ -7,7 +7,8 @@ import pytest
 import requests
 
 from src.pipeline import load_bulletins as load
-from src.pipeline.load_bulletins import BulletinError, build, check_update, convert
+from src.pipeline.load_bulletins import BulletinError, build, check_update, convert, saved_pages
+from tests.test_bulletin_page import PAGE
 
 
 def source(months=("2026-11", "2026-12"), **cells):
@@ -29,8 +30,8 @@ EARLY = pd.DataFrame(columns=[*load.MONTH, *load.SERIES, *load.CELL]).astype(
      "is_current": bool, "is_unavailable": bool})
 
 
-def made(text):
-    return build(text, EARLY)
+def made(text, pages=None):
+    return build(convert(text), None if pages is None else convert(pages))
 
 
 def test_codes_and_values():
@@ -95,13 +96,20 @@ def test_a_new_month_with_other_rows_is_refused():
         check_update(made(source()), made(kept))
 
 
-def test_nothing_is_written_when_the_data_is_refused(tmp_path, monkeypatch):
+@pytest.fixture
+def output(tmp_path, monkeypatch):
+    """A saved file with November and December 2026, and no saved pages."""
     output = tmp_path / "data.csv"
     made(source()).to_csv(output, index=False)
-    before = output.read_bytes()
     monkeypatch.setattr(load, "OUTPUT", output)
     monkeypatch.setattr(load, "SOURCE_NOTE", tmp_path / "note.json")
     monkeypatch.setattr(load, "read", lambda path, _read=load.read: EARLY if path == load.EARLY else _read(path))
+    monkeypatch.setattr(load, "saved_pages", lambda folder: convert(source()).head(0))
+    return output
+
+
+def test_nothing_is_written_when_the_data_is_refused(tmp_path, output, monkeypatch):
+    before = output.read_bytes()
     monkeypatch.setattr(load, "fetch", lambda: ("abc", source(F1_IN="2014-04-01")))
     with pytest.raises(BulletinError):
         load.update()
@@ -130,3 +138,55 @@ def test_a_failed_download_is_tried_again(monkeypatch):
     answers[:] = [requests.ConnectionError("down")] * 4
     with pytest.raises(BulletinError, match="could not be reached"):
         load.fetch()
+
+
+# --- Bulletins saved from a browser ---
+
+def test_a_saved_bulletin_fills_a_month_the_source_lacks():
+    df = made(source(), pages=source(["2027-01"]))
+    pd.testing.assert_frame_equal(df, made(source(["2026-11", "2026-12", "2027-01"])))
+
+
+def test_a_saved_bulletin_must_match_the_source():
+    pd.testing.assert_frame_equal(made(source(), pages=source(["2026-12"])), made(source()))
+    with pytest.raises(BulletinError, match="differ in 2 cells"):
+        made(source(), pages=source(["2026-12"], F1_IN="C"))
+
+
+def test_a_saved_bulletin_works_without_the_source(tmp_path, output, monkeypatch):
+    def down():
+        raise BulletinError("The source could not be reached")
+
+    monkeypatch.setattr(load, "fetch", down)
+    with pytest.raises(BulletinError, match="could not be reached"):
+        load.update()
+    (tmp_path / "note.json").write_text('{"source": "x", "commit": "abc", "latest_bulletin": "2026-12"}')
+    monkeypatch.setattr(load, "saved_pages", lambda folder: convert(source(["2027-01"])))
+    assert load.update() == "1 new bulletin(s). The latest is 2027-01."
+    assert len(load.read(output)) == 36
+
+
+def test_the_month_comes_from_the_page(tmp_path):
+    page = "<title>Visa Bulletin For January 2027</title>" + PAGE
+    (tmp_path / "bulletin (1).html").write_text(page, encoding="utf-8")
+    (tmp_path / "bulletin (2).html").write_text(page, encoding="utf-8")
+    (tmp_path / "notes.csv").write_text("not a page")
+    df = saved_pages(tmp_path)
+    assert len(df) == 25 and set(df["bulletin_year"] * 100 + df["bulletin_month"]) == {202701}
+
+
+@pytest.mark.parametrize("name, content, error", [
+    ("page.html", "<title>Just a moment...</title>", "page.html: The page's title"),
+    ("page.html", "<title>Visa Bulletin For January 2027</title>", "page.html: Expected four tables"),
+    ("page.mhtml", "", "HTML Only"),
+])
+def test_a_file_that_is_not_a_bulletin_is_refused(tmp_path, name, content, error):
+    (tmp_path / name).write_text(content)
+    with pytest.raises(BulletinError, match=error):
+        saved_pages(tmp_path)
+
+
+def test_the_committed_pages_match_the_data():
+    pages, data = saved_pages(load.SAVED), load.read(load.OUTPUT)
+    assert len(pages) >= 150
+    assert len(load.add_saved(data, pages)) == len(data)
