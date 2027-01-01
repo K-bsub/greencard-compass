@@ -155,7 +155,7 @@ owner agrees to more. The site will state the true first month for each series.
 |---|---|---|---|
 | 15 (done) | Apr 12 | Finish the help: reading the bulletin, using the predictor, method, track record, limits, sources, questions. | The method page matches the code |
 | 16 (done) | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
-| 17 | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
+| 17 (materials ready) | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
 | 18 | May 3 | Fix what they found. Ask an immigration attorney to read the help, if you know one. | No serious problem is open |
 | 19 | May 10 | Automatic scorecard: last month's forecast against the real date. Practice a failed update and a manual one. | Both recoveries work |
 | 20 | May 17 | Accessibility and speed checks, README, changelog. **Version 1.0.** | A month passes with no work beyond the comparison |
@@ -303,6 +303,9 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
   what people were told. It starts with January 2027, and that file is the same as what the site showed.
 - **The February bulletin is the first real test** of the forecasts, and of saving them automatically.
 - Week 19 compares the saved forecasts with the real dates.
+
+**Ready in week 17:** [user-test.md](user-test.md) has the invitation, ten tasks with their answers, a notes sheet, and rules for what to
+fix. The tests themselves need you. Notes about people stay out of this public repository.
 
 ## If time runs short
 

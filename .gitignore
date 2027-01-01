@@ -80,3 +80,6 @@ data/raw/history/
 
 # The website's data, made by src/pipeline/export_site.py
 site/data/
+
+# Notes about people who tested the site. They must never be public.
+user-test-notes/

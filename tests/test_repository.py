@@ -23,6 +23,11 @@ def test_local_settings_are_not_committed():
     assert not git("ls-files", ".claude")
 
 
+def test_notes_about_people_are_not_committed():
+    assert not git("ls-files", "user-test-notes")
+    assert git("check-ignore", "user-test-notes/person-1.md")
+
+
 def test_every_package_has_an_exact_version():
     for name in ("requirements.txt", "requirements-dev.txt"):
         for line in (ROOT / name).read_text(encoding="utf-8").splitlines():
