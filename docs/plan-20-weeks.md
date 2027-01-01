@@ -146,7 +146,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 10 (done) | Mar 8 | Test bench: replay each past month using only what was known then. Score no change, average movement, seasonal movement and a corrected OLS. | A published score table |
 | 11 (done) | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 (done) | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
-| 13 | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
+| 13 (done) | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
 | 14 | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
 
 ### Part 4: Predictor, help and launch (weeks 15 to 20)
@@ -237,6 +237,29 @@ leave it out. [wait-scores.md](wait-scores.md) has the test of its ranges, made 
   years, was off by about as much.
 - The first test let past ranges see a little of the future. Two countries with the same date counted as one only if
   they stayed the same later. This is corrected, and a test now compares the ranges with ones made from older data.
+
+**Found in week 13:** one model for all series, made of small decision trees, beats both simple methods. The full
+scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`.
+
+| Average days off since October 2015 | 1 month | 6 months | 1 year | 5 years |
+|---|---:|---:|---:|---:|
+| No change | 50 | 234 | 384 | 1,527 |
+| Average speed of the last 10 years | 58 | 226 | 346 | 955 |
+| Pooled model | 49 | 201 | 315 | 742 |
+
+- **It meets the first condition of week 14.** At 6 and 12 months it is 9% to 18% better than each simple method,
+  and the ranges for luck stay below 1. It was better before 2015 too.
+- **It is still about 10 months off, one year ahead.** At 1 month it is no better than no change.
+- **The other variables don't help.** People waiting, visa limits, the economy and politics change the error by
+  3% at most, in both directions. The economy makes it slightly worse. So the model uses the past dates only, and
+  the daily update needs no new files.
+- **For the risk of moving backward, counting is best.** How often it happened in the same table and category over the last 15
+  years has an 18% lower error than one rate for all. The tree model is no better than one rate for all.
+- **In a trial, the pooled model helped the Predictor's ranges a little.** They held the real month as often and were as
+  wide, but the real month was closer to them when it fell outside. A score of both width and misses was about 9% better.
+  Week 14 should build this properly.
+- The settings of the trees were chosen once and not tuned, so that the scores stay honest. But we chose the inputs
+  after seeing scores from the same years. New bulletins are the real test.
 
 ## If time runs short
 
