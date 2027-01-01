@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from joblib import Parallel, delayed
+from joblib import Parallel, cpu_count, delayed, parallel_config
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from src.models import bench, risk
@@ -48,7 +48,7 @@ SINCE = 2000 * 12 + 9  # October 2000: the first year with enough earlier years 
 LEAST = 300  # past examples that a model needs
 SAME = ["table_type", "category", "month", "now"]  # countries that share one date count once
 SIMPLE = "Average speed, 10 years"  # the best simple method
-WORKERS = 8
+WORKERS = min(8, cpu_count())
 TREES = dict(max_iter=120, learning_rate=0.05, max_leaf_nodes=8, l2_regularization=10, random_state=0)
 
 
@@ -113,12 +113,24 @@ def walk(rows: pd.DataFrame, ahead: int, names: list = PAST, since: int = SINCE)
     return found
 
 
+def _together(jobs) -> list:
+    # One thread each. More threads wait for each other, and are far slower on a busy computer.
+    with parallel_config("loky", n_jobs=WORKERS, inner_max_num_threads=1):
+        return Parallel()(jobs)
+
+
+def moves(rows: pd.DataFrame, since: int = SINCE) -> pd.DataFrame:
+    """For every row since then: the days that the cutoff is expected to move in 1, 3, ... 60 months."""
+    found = _together(delayed(walk)(rows, ahead, since=since) for ahead in HORIZONS)
+    moved = pd.concat(found, axis=1, keys=HORIZONS).sub(rows["now"], axis=0)
+    return rows[[*SERIES, "month", "now"]].join(moved).dropna(subset=list(HORIZONS))
+
+
 def forecasts(rows: pd.DataFrame, horizons=HORIZONS) -> pd.DataFrame:
     """In the form that bench.py scores: the pooled model, each group of variables, and two simple methods."""
     runs = {"Pooled model": (PAST, SINCE)} | {name: (PAST + more, RECENT) for name, more in GROUPS.items()}
     jobs = [(name, ahead) for ahead in horizons for name in runs]
-    done = dict(zip(jobs, Parallel(n_jobs=WORKERS)(
-        delayed(walk)(rows, ahead, *runs[name]) for name, ahead in jobs)))
+    done = dict(zip(jobs, _together(delayed(walk)(rows, ahead, *runs[name]) for name, ahead in jobs)))
     parts = []
     for ahead in horizons:
         limit = month_starts(rows["month"] + ahead)

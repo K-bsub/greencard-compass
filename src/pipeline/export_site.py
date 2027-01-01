@@ -8,7 +8,9 @@ Write the website's data, site/data, from data/processed/bulletin_timeseries.csv
   the month before, and "filing" the table that USCIS accepts in the latest month.
 - series/FAD-EB2-IND.json: one series. "values" has one entry for every month from
   "first": a date, "C" (Current), "U" (Unavailable), or null if the bulletin had no such row.
-- forecast.json: the speeds and ranges for the Predictor, from src/models/wait.py.
+- forecast.json: what the Predictor needs to look up an answer, from src/models/wait.py.
+  "path" says how many days each cutoff may have moved after 1, 2, ... 120 months. That gives
+  the first guess, and "ranges" and "chances" have one row for each length of guess.
 
 The files are not committed. GitHub makes them again each time it publishes the site.
 """

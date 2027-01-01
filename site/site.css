@@ -115,7 +115,10 @@ summary{font-weight:600;cursor:pointer;color:var(--accent);padding:4px 0}
 @media (max-width:420px){.choices.three div:nth-child(n){grid-column:1/-1}}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
 .pair .card{margin:0}
-.pair .how+.how{margin-top:8px}
+.pair .how:not(:empty)~.how{margin-top:8px}
+.facts{margin:12px 0;font-size:14px;border-top:1px solid var(--border)}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--border)}
+.facts dd{margin:0;font-weight:600;text-align:right;flex:none}
 @media (max-width:820px){.pair{grid-template-columns:1fr}}
 
 /* Help */

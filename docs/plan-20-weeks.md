@@ -147,7 +147,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 11 (done) | Mar 15 | Other variables, each with its publication date: USCIS inventory by priority date, visa limits, the gap between the two tables, FRED, political events. | No feature uses later information |
 | 12 (done) | Mar 22 | Predictor page on the best simple model, not yet linked. Handle Current, Unavailable, equal dates and "beyond five years". | No choice crashes |
 | 13 (done) | Mar 29 | Models with more variables: a pooled model for all series, and a separate one for the risk of moving backward. | Scored on the same bench |
-| 14 | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
+| 14 (done) | Apr 5 | Choose the model. Set the ranges from past errors. **Decision point**, below. | The method is frozen, and tests fail if it changes |
 
 ### Part 4: Predictor, help and launch (weeks 15 to 20)
 
@@ -260,6 +260,28 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
   Week 14 should build this properly.
 - The settings of the trees were chosen once and not tuned, so that the scores stay honest. But we chose the inputs
   after seeing scores from the same years. New bulletins are the real test.
+
+**Decided in week 14: the Predictor uses the pooled model.** It meets both conditions of the decision point:
+
+| Condition | Result since October 2015 |
+|---|---|
+| Better than both simple methods at 6 and 12 months | 9% to 18% fewer days off |
+| The 80% range holds the real month 75% to 85% of the time | 83% for both tables together |
+
+- **By table it is 86% for Final Action Dates and 76% for Dates for Filing.** The first is a little above the goal, so those
+  ranges are slightly too wide. We did not adjust them, because that would fit the test and not the future.
+- **The ranges are as wide as before, but better placed.** A score of width and misses is 11% better than with the average speed.
+  Only 61% of the ranges made in fiscal year 2022 held the real month.
+- **The page also shows** the chance within 1, 2 and 5 years, the chance that the cutoff moves back within a year, and how far
+  off the model was for that cutoff one year ahead.
+- **Chances within 1 year were about right. Those within 5 years were too hopeful:** where we gave 25% to 90%, the average was
+  69% and 56% came true. The page says so.
+- **The test of week 12 had a mistake.** It also asked about priority dates in the future, which nobody could have. And it stopped
+  at 7 years after the cutoff, while many priority dates are later than that. Both are corrected. So "38% of the
+  dates without a range were reached within 5 years" was wrong. With the pooled model it is 7%.
+- **The method is frozen.** `tests/test_frozen.py` runs it on made-up bulletins and fails if an answer or a setting changes. It also
+  says how to change the method on purpose.
+- The model is made again each October, as in the test. The daily update needs no other data.
 
 ## If time runs short
 

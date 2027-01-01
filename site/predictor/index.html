@@ -24,7 +24,7 @@
   <h1>When will your turn come?</h1>
   <p class="lead">Enter your priority date to see when the cutoff may pass it. The answer is a range, because
     cutoffs often stop, jump or move back.</p>
-  <p class="note"><b>This is a test version.</b> The method may still change.</p>
+  <p class="note"><b>This is a test version.</b> We are still checking it.</p>
 
   <form id="choices" class="choices three" autocomplete="off" hidden>
     <div><label for="category">Category</label><select id="category"></select></div>
@@ -41,12 +41,14 @@
       <h2 id="FAD-title">When your green card could be approved</h2>
       <p class="big" id="FAD-answer"></p>
       <p class="how" id="FAD-why"></p>
+      <dl class="facts" id="FAD-facts" hidden></dl>
       <p class="how" id="FAD-now"></p>
     </section>
     <section class="card" aria-labelledby="DFF-title">
       <h2 id="DFF-title">When you could apply, if USCIS accepts Dates for Filing</h2>
       <p class="big" id="DFF-answer"></p>
       <p class="how" id="DFF-why"></p>
+      <dl class="facts" id="DFF-facts" hidden></dl>
       <p class="how" id="DFF-now"></p>
     </section>
   </div>
@@ -54,8 +56,11 @@
   <section id="trust" hidden>
     <h2>How far to trust this</h2>
     <p id="record"></p>
-    <p>The range comes from how fast the cutoff moved in the last 10 years, and from how wrong such guesses were
-      before. It knows nothing about new laws, new rules or how many people apply. Those can change everything.</p>
+    <p id="hopeful"></p>
+    <p>The forecast comes from a model that learned how all cutoffs moved in the past: how fast, how long they
+      stopped, and how often they moved back. The range shows how wrong such forecasts were before. We also tried the
+      number of people waiting, the visa limits, the economy and politics. None of them made the forecasts better.</p>
+    <p>The model knows nothing about new laws or new rules. Those can change everything.</p>
     <p>Don't make plans that depend on it. For decisions about your case, ask an immigration attorney. The help explains
       <a href="../help/#tables">the two tables</a>.</p>
   </section>

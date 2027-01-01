@@ -11,11 +11,13 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+import numpy as np
 import pandas as pd
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import expect, sync_playwright
 
+from src.models.wait import guess
 from src.pipeline.export_site import export
 from src.pipeline.load_bulletins import OUTPUT, read
 from tests.conftest import ROOT
@@ -212,7 +214,7 @@ def test_a_tap_on_the_chart_shows_that_month(visit):
 # --- The Predictor ---
 
 def predict(page, choices, dates):
-    """Every answer: {category-country: {date: {table: [answer, why, now]}}}"""
+    """Every answer: {category-country: {date: {table: [answer, why, now, facts]}}}"""
     return page.evaluate("""([choices, dates]) => {
         const $ = id => document.getElementById(id), found = {};
         const pick = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event("change", {bubbles: true})) };
@@ -225,7 +227,7 @@ def predict(page, choices, dates):
                 found[name] = Object.fromEntries(dates.map(date => { pick("date", date);
                     if ($("result").hidden) throw new Error(`No answer: ${name} ${date}`);
                     return [date, Object.fromEntries(["FAD", "DFF"].map(table =>
-                        [table, ["answer", "why", "now"].map(part => $(`${table}-${part}`).textContent)]))] })) }}
+                        [table, ["answer", "why", "now", "facts"].map(part => $(`${table}-${part}`).textContent)]))] })) }}
         return found; }""", [choices, dates])
 
 
@@ -239,15 +241,34 @@ def test_every_choice_gets_an_answer(visit, folder):
     assert {f"{table}-{name}" for name in found for table in ("FAD", "DFF")} == set(index["now"])
     for name, answers in found.items():
         for date, tables in answers.items():
-            for table, (answer, why, now) in tables.items():
+            for table, (answer, why, now, facts) in tables.items():
                 case, cutoff = (table, name, date), index["now"][f"{table}-{name}"][0]
-                assert answer and why and not re.search("undefined|null|NaN|Infinity", answer + why + now), case
+                assert answer and why and not re.search("undefined|null|NaN|Infinity", answer + why + now + facts), case
                 # The same day as the cutoff is not early enough
                 assert (answer == "Now") == (cutoff == "C" or (cutoff != "U" and date < cutoff)), case
 
 
 def months(text):
     return [pd.Timestamp(month) for month in re.findall(r"[A-Z][a-z]+ \d{4}", text)]
+
+
+def test_the_page_finds_the_same_row_as_the_model(visit, folder):
+    """The first guess is made twice: in wait.py for the scores, and in predictor.js for the visitor"""
+    forecast, index = (json.loads((folder / f"data/{name}.json").read_text()) for name in ("forecast", "index"))
+    gaps = [0, 1, 40, 400, 900, 1500, 2200, 3000, 4500]
+    page = visit(PREDICTOR, ready="#category option")
+    page.evaluate("document.getElementById('date').max = '2060-01-01'")
+    for name in ("FAD-EB2-IND", "DFF-F4-MEX", "FAD-EB3S-CHN"):
+        cutoff = pd.Timestamp(index["now"][name][0])
+        dates = [f"{cutoff + pd.Timedelta(gap, 'D'):%Y-%m-%d}" for gap in gaps]
+        found = predict(page, [name[4:]], dates)[name[4:]]
+        for gap, date in zip(gaps, dates):
+            row, text = int(guess(gap, np.array(forecast["cutoffs"][name]["path"]))) - 1, found[date][name[:3]][3]
+            chances = forecast["chances"][row] if row < len(forecast["chances"]) else []
+            assert text.count("Chance within") == len(chances), (name, gap)
+            for years, share in zip((1, 2, 5), chances):
+                words = re.search(rf"Chance within {years} years?(about|less than|more than) (\d+)%", text)
+                assert abs(int(words[2]) / 100 - share) < 0.051, (name, gap)
 
 
 def test_a_later_priority_date_never_gets_an_earlier_answer(visit):
@@ -259,37 +280,76 @@ def test_a_later_priority_date_never_gets_an_earlier_answer(visit):
     assert starts == sorted(starts)
 
 
-SPEED = [10, "2017-01"]
+ABOUT = {"path": list(range(10, 1210, 10)), "speed": [10, "2017-01"], "off": 300}
 FORECAST = {"made": "2027-01", "ranges": [[1, 2, 5]] * 10 + [[3, 20, None]] * 10 + [[30, None, None]] * 10
-            + [[None, None, None]] * 90, "inside": {"FAD": 0.8, "DFF": 0.8}, "since": "2015-10", "far": 0.38}
+            + [[None, None, None]] * 90, "chances": [[0.5, 0.98, 0.99]] * 10 + [[0.02, 0.33, 0.71]] * 110,
+            "back": {"FAD-EB2": 0.29, "DFF-EB2": 0.01}, "inside": {"FAD": 0.8, "DFF": 0.8}, "since": "2015-10", "far": 0.07,
+            "hopeful": [0.69, 0.56]}
 
 
-@pytest.mark.parametrize("cutoff, speed, answer, words", [
-    ("U", SPEED, "No forecast", "No visas can be given for now"),
+@pytest.fixture
+def made_up(visit, folder):
+    """The Predictor with another cutoff and forecast for EB-2 India, and the priority date January 1, 2016"""
+    def open_page(cutoff, about=ABOUT):
+        index = json.loads((folder / "data/index.json").read_text())
+        index["latest"], index["now"]["FAD-EB2-IND"] = "2027-01", [cutoff, None]
+        forecast = FORECAST | {"cutoffs": {"FAD-EB2-IND": about} if about else {}}
+
+        def before(page):
+            page.route("**/data/index.json", lambda route: route.fulfill(json=index))
+            page.route("**/data/forecast.json", lambda route: route.fulfill(json=forecast))
+        page = visit(PREDICTOR, ready="#category option", before=before)
+        page.locator("#date").fill("2016-01-01")
+        return page
+    return open_page
+
+
+@pytest.mark.parametrize("cutoff, about, answer, words", [
+    ("U", ABOUT, "No forecast", "No visas can be given for now"),
     ("C", None, "Now", "There is no cutoff"),
-    ("2016-01-02", SPEED, "Now", "earlier than the cutoff"),
-    ("2016-01-01", SPEED, "February 2027 to June 2027", "2 months or less, which would be March 2027. About 8 in 10"),
-    ("2015-09-01", SPEED, "April 2027 or later", "20 months or less, which would be September 2028. At least 1 in 10"),
-    ("2015-05-20", SPEED, "July 2029 or later", "more than half of similar waits took over 5 years"),
-    ("2014-06-01", SPEED, "Probably more than 5 years", "at least 9 in 10"),
-    ("2010-01-01", SPEED, "Probably more than 5 years", "about 18 years"),
+    ("2016-01-02", ABOUT, "Now", "earlier than the cutoff"),
+    ("2016-01-02", None, "Now", "earlier than the cutoff"),
+    ("2016-01-01", ABOUT, "February 2027 to June 2027", "2 months or less, which would be March 2027. About 8 in 10"),
+    ("2015-09-01", ABOUT, "April 2027 or later", "20 months or less, which would be September 2028. At least 1 in 10"),
+    ("2015-05-20", ABOUT, "July 2029 or later", "more than half of similar waits took over 5 years"),
+    ("2014-06-01", ABOUT, "Probably more than 5 years", "at least 9 in 10"),
+    ("2010-01-01", ABOUT, "Probably more than 5 years", "more than 10 years. That is too long for a range. Of such dates in the past, 7%"),
+    ("2015-12-31", ABOUT | {"path": [0] * 120}, "Probably more than 5 years", "more than 10 years"),
     ("2015-01-01", None, "No forecast", "less than 3 years old"),
-    ("2015-01-01", [0, "2017-01"], "No forecast", "not moved forward since January 2017"),
-    ("2015-01-01", [-3.5, "2017-01"], "No forecast", "not moved forward since January 2017"),
 ])
-def test_what_the_predictor_says(visit, folder, cutoff, speed, answer, words):
+def test_what_the_predictor_says(made_up, cutoff, about, answer, words):
     """Also for what the bulletin doesn't have today"""
-    index = json.loads((folder / "data/index.json").read_text())
-    index["latest"], index["now"]["FAD-EB2-IND"] = "2027-01", [cutoff, None]
-    forecast = FORECAST | {"speeds": {"FAD-EB2-IND": speed} if speed else {}}
-
-    def before(page):
-        page.route("**/data/index.json", lambda route: route.fulfill(json=index))
-        page.route("**/data/forecast.json", lambda route: route.fulfill(json=forecast))
-    page = visit(PREDICTOR, ready="#category option", before=before)
-    page.locator("#date").fill("2016-01-01")
+    page = made_up(cutoff, about)
     expect(page.locator("#FAD-answer")).to_have_text(answer)
     expect(page.locator("#FAD-why")).to_contain_text(words)
+
+
+BACK, OFF = ["Chance that the cutoff moves back within 1 year", "about 30%"], ["How far off we were 1 year ahead, on average", "10 months"]
+
+
+@pytest.mark.parametrize("cutoff, about, facts", [
+    ("2015-12-01", ABOUT, [["Chance within 1 year", "about 50%"], ["Chance within 2 years", "more than 95%"],
+                           ["Chance within 5 years", "more than 95%"], BACK, OFF]),
+    ("2015-05-20", {k: v for k, v in ABOUT.items() if k != "off"},
+     [["Chance within 1 year", "less than 5%"], ["Chance within 2 years", "about 35%"], ["Chance within 5 years", "about 70%"], BACK]),
+    ("2010-01-01", ABOUT, [BACK, OFF]),
+    ("2016-01-02", ABOUT, [BACK, OFF]),
+    ("2015-01-01", None, []), ("C", None, []), ("U", ABOUT, []),
+])
+def test_the_chances_that_the_predictor_shows(made_up, cutoff, about, facts):
+    page = made_up(cutoff, about)
+    expect(page.locator("#result")).to_be_visible()
+    rows = page.locator("#FAD-facts div")
+    assert [[row.locator("dt").text_content(), row.locator("dd").text_content()] for row in rows.all()] == facts
+    assert page.locator("#FAD-facts").is_visible() == bool(facts)
+
+
+@pytest.mark.parametrize("speed, words", [
+    (10, "Since January 2017 it moved forward 10 days a month"), (1, "1 day a month"), (0.2, "less than a day a month"),
+    (0, "It has not moved forward since January 2017"), (-3.5, "It has not moved forward since January 2017")])
+def test_how_fast_the_cutoff_moved(made_up, speed, words):
+    page = made_up("2015-12-01", ABOUT | {"speed": [speed, "2017-01"]})
+    expect(page.locator("#FAD-now")).to_contain_text(words)
 
 
 @pytest.mark.parametrize("zone", ["Pacific/Kiritimati", "Pacific/Pago_Pago"])

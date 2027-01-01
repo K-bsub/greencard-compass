@@ -10,7 +10,7 @@ GreenCard Compass shows the cutoff dates of the US Visa Bulletin: the latest mon
 
 - **Dates:** Final Action Dates since October 1991, and Dates for Filing since October 2015
 - **Updates:** GitHub looks for a new bulletin every day, checks it, and publishes the site again
-- **Predictor:** not on the site yet. The first model was less accurate than assuming no change. The [20-week plan](docs/plan-20-weeks.md) says how a better one will be built and tested
+- **Predictor:** built and tested, but not linked from the site yet. On past data it is better than assuming no change, but still about 10 months off one year ahead. The [20-week plan](docs/plan-20-weeks.md) says what comes next
 
 ## Supported Categories
 
@@ -28,7 +28,7 @@ GreenCard Compass shows the cutoff dates of the US Visa Bulletin: the latest mon
 | US Dept. of State, history tables | Final Action Dates from October 1991 | Imported once |
 | USCIS, [filing charts](https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin) | Which table USCIS accepts | Read every day |
 
-The site can say [how good its forecasts were](docs/wait-scores.md) on past data. They may later use USCIS inventory, visa limits and economic data. See [data sources](docs/data-sources.md).
+The site can say [how good its forecasts were](docs/wait-scores.md) on past data. They use past cutoff dates only: USCIS inventory, visa limits, economic and political data [didn't make them better](docs/model-scores.md). See [data sources](docs/data-sources.md).
 
 ## Project Structure
 

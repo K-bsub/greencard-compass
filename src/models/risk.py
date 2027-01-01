@@ -51,17 +51,35 @@ def _rate(past: pd.DataFrame, rows: pd.DataFrame, by: list, wider: np.ndarray) -
     return ((found["sum"] + PULL * wider) / (found["size"] + PULL)).to_numpy()
 
 
-def chances(rows: pd.DataFrame, now: int, year: pd.DataFrame, names: list) -> pd.DataFrame:
-    """The chance for each row of `year`, by each method, from what was known in the month `now`."""
-    past = rows[(rows["month"] + AHEAD <= now) & rows["back_soon"].notna()]
-    recent = past[past["month"] >= now - 12 * YEARS]
+def _known(rows: pd.DataFrame, now: int) -> pd.DataFrame:
+    return rows[(rows["month"] + AHEAD <= now) & rows["back_soon"].notna()]
+
+
+def counted(rows: pd.DataFrame, now: int, year: pd.DataFrame) -> pd.DataFrame:
+    """The chance for each row of `year` by the three ways that only count."""
+    recent = _known(rows, now)
+    recent = recent[recent["month"] >= now - 12 * YEARS]
     same = np.full(len(year), recent["back_soon"].mean())
     kind = _rate(recent, year, ["table_type", "employment"], same)
+    return pd.DataFrame({SAME: same, KIND: kind, CATEGORY: _rate(recent, year, ["table_type", "category"], kind)},
+                        index=year.index)
+
+
+def latest(rows: pd.DataFrame, df: pd.DataFrame) -> dict:
+    """For the Predictor: the chance now for each table and category ("FAD-EB2"), by the best way."""
+    now = int(rows["month"].max())
+    year = rows[rows["month"] == now]
+    found = counted(rows.merge(moved_back(df), on=[*SERIES, "month"], how="left"), now, year)[CATEGORY]
+    return dict(zip(year["table_type"] + "-" + year["category"], found))
+
+
+def chances(rows: pd.DataFrame, now: int, year: pd.DataFrame, names: list) -> pd.DataFrame:
+    """The chance for each row of `year`, by each method, from what was known in the month `now`."""
+    past = _known(rows, now)
     trees = HistGradientBoostingClassifier(max_iter=100, learning_rate=0.04, max_leaf_nodes=6, min_samples_leaf=150,
                                            l2_regularization=10, random_state=0)
     trees.fit(past[names], past["back_soon"], sample_weight=past["weight"])
-    return pd.DataFrame({SAME: same, KIND: kind, CATEGORY: _rate(recent, year, ["table_type", "category"], kind),
-                         TREES: trees.predict_proba(year[names])[:, 1]}, index=year.index)
+    return counted(rows, now, year).assign(**{TREES: trees.predict_proba(year[names])[:, 1]})
 
 
 def replay(rows: pd.DataFrame, df: pd.DataFrame, names: list, since: int = RECENT) -> pd.DataFrame:
