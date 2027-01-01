@@ -4,13 +4,14 @@
 
 **[Open the website](https://k-bsub.github.io/greencard-compass/)**
 
-GreenCard Compass shows the cutoff dates of the US Visa Bulletin: the latest month for every category and country, and the history of each one. It is free, with no account and no tracking.
+GreenCard Compass shows the cutoff dates of the US Visa Bulletin: the latest month for every category and country, the history of each one, and when the cutoff may reach your priority date. It is free, with no account and no tracking.
 
 ## Status
 
 - **Dates:** Final Action Dates since October 1991, and Dates for Filing since October 2015
 - **Updates:** GitHub looks for a new bulletin every day, checks it, and publishes the site again
-- **Predictor:** built and tested, but not linked from the site yet. On past data it is better than assuming no change, but still about 10 months off one year ahead. The [20-week plan](docs/plan-20-weeks.md) says what comes next
+- **Predictor:** a range of months for your priority date. On past data its forecasts are better than assuming no change, but still about 10 months off one year ahead. Each month's forecasts are [saved](data/forecasts) to be checked later
+- **Next:** see the [20-week plan](docs/plan-20-weeks.md)
 
 ## Supported Categories
 

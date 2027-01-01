@@ -10,6 +10,7 @@ import pytest
 from src.pipeline.export_site import export
 from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
 from src.pipeline.parse_bulletin_page import read_page
+from src.pipeline.save_forecast import save
 from tests.conftest import ROOT
 
 SITE = ROOT / "site"
@@ -234,9 +235,50 @@ def test_the_scores_in_the_predictor_help_are_those_of_the_reports():
         assert words.format(cells[1], cells[3]) in HELP
 
 
-def test_search_engines_may_list_every_page_but_404_and_the_predictor():
+def test_search_engines_may_list_every_page_but_404():
     for name, page in PAGES.items():
-        # The Predictor joins in week 16, together with its links
-        hidden = ("predictor/index.html", "help/predictor/index.html")
-        assert ("noindex" in page) == (name in ("404.html", *hidden)), name
-        assert "predictor/" not in page or name in hidden, name
+        assert ("noindex" in page) == (name == "404.html"), name
+        if name != "404.html":
+            address = "https://k-bsub.github.io/greencard-compass/" + name.removesuffix("index.html")
+            assert f'rel="canonical" href="{address}"' in page and f'property="og:url" content="{address}"' in page, name
+
+
+def test_every_page_links_to_the_three_parts_of_the_site():
+    for name, page in PAGES.items():
+        base = "https://site/greencard-compass/"
+        here = urljoin(base, name) if "<base " not in page else base
+        links = re.findall(r'<a href="([^"]+)"[^>]*>(\w+)</a>', re.search(r'<nav aria-label="Site">(.*?)</nav>', page).group(1))
+        assert [(urljoin(here, link).removeprefix(base), text) for link, text in links] == [
+            ("", "Dates"), ("predictor/", "Predictor"), ("help/", "Help")], name
+
+
+# --- The saved forecasts ---
+
+def test_a_forecast_is_saved_once_and_never_changed(data, exported, tmp_path, monkeypatch):
+    monkeypatch.setattr("src.pipeline.save_forecast.forecast", lambda df: load(exported / "forecast.json"))
+    path = save(data, tmp_path / "forecasts")
+    assert path.name == f"{month_name(month_number(data).max())}.json"
+    saved, index = load(path), load(exported / "index.json")
+    assert saved.pop("now") == {name: index["now"][name][0] for name in saved["cutoffs"]}
+    assert saved == load(exported / "forecast.json")
+    before = path.read_bytes()
+    monkeypatch.setattr("src.pipeline.save_forecast.forecast", lambda df: pytest.fail("made again"))
+    assert save(data, tmp_path / "forecasts") is None
+    assert path.read_bytes() == before
+
+
+def test_the_saved_forecasts_are_complete():
+    files = sorted((ROOT / "data/forecasts").iterdir())
+    assert files[0].name == "2027-01.json"
+    for path in files:
+        saved = load(path)
+        assert saved["made"] == path.stem
+        assert set(saved["now"]) == set(saved["cutoffs"]) and len(saved["cutoffs"]) > 50
+        assert len(saved["ranges"]) == len(saved["chances"]) == 120
+        assert all(len(about["path"]) == 120 for about in saved["cutoffs"].values())
+
+
+def test_the_daily_update_saves_the_forecast_before_it_commits():
+    steps = (ROOT / ".github/workflows/update.yml").read_text(encoding="utf-8")
+    assert steps.index("load_bulletins $OPTIONS") < steps.index("src.pipeline.save_forecast") < steps.index("git add data/")
+    assert "data/forecasts" in steps[steps.index("git add data/"):steps.index("git commit")]

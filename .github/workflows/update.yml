@@ -49,6 +49,10 @@ jobs:
           python -m src.pipeline.filing_charts
           git diff --quiet -- data/processed || echo "CHANGED=true" >> "$GITHUB_ENV"
 
+      - name: Keep what the Predictor says this month
+        if: env.CHANGED == 'true'
+        run: python -m src.pipeline.save_forecast 2>&1 | tee "$RUNNER_TEMP/update.log"
+
       # A push made with the built-in token does not start the Tests workflow, so test here.
       # A known-bug test may start to pass because of new data. That must not stop an update.
       - name: Test the new data
@@ -64,7 +68,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/processed/bulletin_timeseries.csv data/processed/bulletin_source.json \
-            data/processed/filing_charts.json
+            data/processed/filing_charts.json data/forecasts
           git commit -m "Update bulletin data to $latest"
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
             push origin HEAD:main 2>&1 | tee "$RUNNER_TEMP/update.log"

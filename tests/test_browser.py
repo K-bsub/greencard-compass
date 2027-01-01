@@ -122,7 +122,7 @@ def test_everything_works_by_keyboard(visit):
     page.keyboard.press("Tab")
     page.keyboard.press("ArrowUp")
     expect(page.locator("#title")).to_have_text("EB-1 Priority workers, India")
-    for _ in range(4):
+    for _ in range(5):  # country, period, and the links to the help and the Predictor
         page.keyboard.press("Tab")
     chart = page.locator("svg.chart")
     expect(chart).to_be_focused()
@@ -209,6 +209,21 @@ def test_a_tap_on_the_chart_shows_that_month(visit):
     assert box["x"] <= tip["x"] and tip["x"] + tip["width"] <= box["x"] + box["width"]
     page.locator("h1").tap()
     expect(page.locator(".tip")).to_be_hidden()
+
+
+def test_the_dates_page_leads_to_the_predictor_with_the_same_choice(visit):
+    page = visit("?table=DFF&category=F4&country=PHL", "phone")
+    page.locator("#predict").tap()
+    expect(page.locator("#category")).to_have_value("F4")
+    expect(page.locator("#country")).to_have_value("PHL")
+
+
+def test_no_link_to_the_predictor_for_what_it_does_not_have(visit):
+    page = visit("?table=FAD&category=EB5RC&country=IND")
+    expect(page.locator("#title")).to_contain_text("until April 2022")
+    expect(page.locator("#predict")).to_be_hidden()
+    page.select_option("#category", "EB2")
+    expect(page.locator("#predict")).to_be_visible()
 
 
 # --- The Predictor ---

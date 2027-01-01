@@ -40,6 +40,13 @@ What was public on the first day of each month. Built by `src/pipeline/economy.p
 
 ---
 
+## `data/forecasts/2027-01.json`
+
+What the Predictor said with the bulletin of that month. One file for each month since January 2027, never changed
+later. Built by `src/pipeline/save_forecast.py`, which explains it.
+
+---
+
 ## `data/raw/visa_limits.csv` and `data/raw/events.csv`
 
-Made by hand. See section 7 of [data-sources.md](../../docs/data-sources.md).
+Made by hand. See section 4 of [data-sources.md](../../docs/data-sources.md).

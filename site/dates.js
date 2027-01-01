@@ -57,6 +57,11 @@ function showLatest(first,values){
   else if(moved)notes.push(`The month before was ${shown(before)}.`);
   $("latest-note").textContent=notes.join(" ");
 }
+/** The Predictor knows only what both tables have now, so older choices get no link to it */
+function showPredictor({category,country}){
+  $("predict").hidden=!Object.keys(index.tables).every(table=>index.now[`${table}-${category}-${country}`]);
+  $("predict").href=`predictor/?${new URLSearchParams({category,country})}`;
+}
 /** Which table USCIS accepts, for people who apply inside the United States */
 function showFiling(){
   const month=longMonth(monthNumber(index.latest)),name=code=>index.tables[code].name;
@@ -160,6 +165,7 @@ async function update(){
     const part=values.slice(skip),span=`${longMonth(first+skip)} to ${longMonth(first+values.length-1)}`;
 
     showLatest(first,values);
+    showPredictor(choice);
     showTable(first+skip,part,values[skip-1]);
     $("title").textContent=`${category}, ${country}`;
     $("span").textContent=`${index.tables[choice.table].name}, ${span}`;

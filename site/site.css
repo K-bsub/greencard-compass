@@ -41,6 +41,7 @@ a{color:var(--accent)}
 .card .big{font-size:26px;font-weight:600;line-height:1.2;margin:6px 0 4px}
 .how{font-size:13px;color:var(--muted)}
 .card .how{margin:0}
+.card .next{margin:10px 0 0}
 .note{background:var(--accent-l);border-left:3px solid var(--accent);padding:8px 12px;
   border-radius:0 6px 6px 0;font-size:14px}
 .message{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);

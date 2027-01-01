@@ -154,7 +154,7 @@ owner agrees to more. The site will state the true first month for each series.
 | Week | Starts | Work | Done when |
 |---|---|---|---|
 | 15 (done) | Apr 12 | Finish the help: reading the bulletin, using the predictor, method, track record, limits, sources, questions. | The method page matches the code |
-| 16 | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
+| 16 (done) | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
 | 17 | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
 | 18 | May 3 | Fix what they found. Ask an immigration attorney to read the help, if you know one. | No serious problem is open |
 | 19 | May 10 | Automatic scorecard: last month's forecast against the real date. Practice a failed update and a manual one. | Both recoveries work |
@@ -293,7 +293,14 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
 - **Tests keep them true.** They compare the settings with the code, the scores in the help with the reports, and the example in
   the help with the forecast. The example can only be checked while January 2027 is the latest bulletin.
 - **After a new run of the reports**, copy the new numbers into the help. A test fails until this is done.
-- For week 16: the main help page still says that the site doesn't predict, and must link to the Predictor and its help.
+
+**Done in week 16: Launch 2.**
+
+- **Every page links to the Predictor**, and search engines may list it. The Dates page opens it with the same category and country.
+- **Each month's forecasts are saved** in `data/forecasts/`, by the daily update. A saved month is never changed, so the record shows
+  what people were told. It starts with January 2027, and that file is the same as what the site showed.
+- **The February bulletin is the first real test** of the forecasts, and of saving them automatically.
+- Week 19 compares the saved forecasts with the real dates.
 
 ## If time runs short
 
