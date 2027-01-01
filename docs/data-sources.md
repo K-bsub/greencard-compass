@@ -95,64 +95,21 @@ categories. USCIS hides numbers from 1 to 10. We count each as 5.
 
 ---
 
-### 3. DOS - Annual Report of the Visa Office
+### Found, but not used
 
-| Attribute | Value |
-|---|---|
-| Publisher | US Department of State, Bureau of Consular Affairs |
-| URL | https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/immigrant-visa-statistics/report-of-the-visa-office.html |
-| Coverage | FY1992-present (annual) |
-| Format | PDF with tables; some years have Excel supplements |
-| Update frequency | Annual (published ~6-12 months after fiscal year end) |
-| License | US government public domain |
-| Access method | Manual download |
-
-**Contents:**
-- Exact count of immigrant visas issued by preference category and nationality
-- Used as ground truth for: actual annual visa consumption by country/category; calibrating cap calculator
+| Source | What it says | Why not |
+|---|---|---|
+| [Report of the Visa Office](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/immigrant-visa-statistics/report-of-the-visa-office.html) | Visas given each year, by category and country | Comes out long after the year has ended |
+| [Monthly Immigrant Visa Issuances](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/immigrant-visa-statistics/monthly-immigrant-visa-issuances.html) | Visas given at consulates each month | Leaves out approvals inside the United States, and travel.state.gov blocks scripts |
 
 ---
 
-### 4. DOS - Monthly Immigrant Visa Issuances
+## Data that was tried in the forecasts
 
-| Attribute | Value |
-|---|---|
-| Publisher | US Department of State |
-| URL | https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/immigrant-visa-statistics/monthly-immigrant-visa-issuances.html |
-| Coverage | FY2017-present (monthly) |
-| Format | Excel (.xlsx) |
-| Update frequency | Monthly (1-2 month lag) |
-| License | US government public domain |
-| Access method | Automated scraping of Excel files |
+The Predictor uses the cutoff dates only. These sources, and the USCIS inventory above, [did not make it better](model-scores.md). They are kept so
+that the test can be repeated.
 
-**Contents:**
-- Immigrant visas issued each month by category and nationality
-- Used to estimate: remaining annual visa supply (for cap calculator); consumption pace within fiscal year
-
----
-
-### 5. National Visa Center (NVC) - Monthly Pending Inventory
-
-| Attribute | Value |
-|---|---|
-| Publisher | US Department of State, National Visa Center |
-| URL | https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/immigrant-visa-statistics/monthly-immigrant-visa-issuances.html |
-| Coverage | Recent years (monthly) |
-| Format | HTML / Excel |
-| Update frequency | Monthly |
-| License | US government public domain |
-| Access method | Web scraping |
-
-**Contents:**
-- Pending cases at NVC awaiting consular appointment
-- Broken down by preference category and country
-- Additional demand signal; captures consular processing pipeline
-
----
-
-## Context / Feature Data Sources
-
-### 6. ALFRED - Unemployment and economic growth
+### 3. ALFRED - Unemployment and economic growth
 
 | | |
 |---|---|
@@ -164,7 +121,7 @@ categories. USCIS hides numbers from 1 to 10. We count each as 5.
 
 ---
 
-### 7. Visa limits, politics and pauses
+### 4. Visa limits, politics and pauses
 
 Both files were made by hand, and each line names its source.
 

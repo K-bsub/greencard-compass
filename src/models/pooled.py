@@ -14,7 +14,7 @@ What it knows about each cutoff (PAST), from the bulletins only:
 - move_1, move_6: days a month over the last month and the last 6 months.
 - below: days under the highest cutoff of the last 5 years. It is above 0 after a fall.
 - still: months since the cutoff last moved.
-- back: how many of the moves of the last 3 years went backward.
+- back: the share of the last 36 bulletins in which the cutoff moved backward.
 - age: days from the cutoff to the bulletin.
 - fiscal_month: 0 is October, when a new year's visas start.
 - employment, filing: 1 for employment categories, and for the Dates for Filing table.

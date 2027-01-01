@@ -25,7 +25,7 @@ from tests.conftest import ROOT
 SIZES = {"phone": (375, 812), "small phone": (320, 568), "desktop": (1280, 900)}
 CHOICES = "?table=FAD&category=EB2&country=IND"
 PREDICTOR = "predictor/?category=EB2&country=IND"
-PAGES = [(CHOICES, "#rows tr"), ("help/", None), (PREDICTOR, "#category option")]
+PAGES = [(CHOICES, "#rows tr"), ("help/", None), (PREDICTOR, "#category option"), ("help/predictor/", None)]
 
 
 class Quiet(SimpleHTTPRequestHandler):

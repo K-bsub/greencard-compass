@@ -3,18 +3,22 @@ The Predictor's method is frozen since week 14. These tests fail when an answer 
 
 They use made-up bulletins, so that new or corrected bulletins don't matter. If you change the
 method on purpose: score it first (docs/wait-scores.md, docs/model-scores.md), write in
-docs/plan-20-weeks.md why it is better, and then save the new answers with
+docs/plan-20-weeks.md why it is better, save the new answers with
 
     python -m tests.test_frozen
+
+and update docs/methodology.md and site/help/predictor/index.html.
 """
 
 import json
+import re
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from src.models import bench, pooled, risk, wait
+from src.pipeline.load_bulletins import month_name
 from tests.conftest import ROOT
 
 ANSWERS = ROOT / "tests/frozen_answers.json"
@@ -84,6 +88,20 @@ def test_the_ranges_and_chances_are_the_same(answers):
     assert now["far"] == pytest.approx(saved["far"], abs=0.03)
     assert now["hopeful"] == pytest.approx(saved["hopeful"], abs=0.03)
     assert now["made"] == saved["made"] and now["since"] == saved["since"]
+
+
+def test_the_method_page_has_the_settings_of_the_code():
+    def words(name, value):
+        if name in ("bench.RECENT", "pooled.SINCE"):
+            return f"{pd.Timestamp(month_name(value)):%B %Y}"
+        return ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+
+    code = settings()
+    known = code.pop("pooled.PAST")
+    code |= {f"pooled.TREES.{name}": value for name, value in code.pop("pooled.TREES").items()}
+    page = (ROOT / "docs/methodology.md").read_text(encoding="utf-8")
+    assert dict(re.findall(r"^\| `(\w+\.[\w.]+)` \| (.+?) \|", page, re.M)) == {name: words(name, value) for name, value in code.items()}
+    assert re.findall(r"^\| `(\w+)` \|", page, re.M) == known
 
 
 if __name__ == "__main__":

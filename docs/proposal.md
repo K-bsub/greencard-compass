@@ -1,5 +1,8 @@
 # Project Proposal: GreenCard Compass
 
+> This is the first idea of the project, from February 2026. Much of it was built differently: the
+> [20-week plan](plan-20-weeks.md) says what was decided, and the [method](methodology.md) how the forecasts are made.
+
 **Date:** February 2026
 **Author:** K-bsub
 **Status:** Approved - In Development
@@ -44,8 +47,6 @@ A Python-based prediction app that:
 ---
 
 ## Feasibility Assessment
-
-See `docs/methodology.md` for full technical assessment. Summary:
 
 | Dimension | Assessment |
 |---|---|

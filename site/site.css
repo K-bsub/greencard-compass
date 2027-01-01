@@ -131,6 +131,7 @@ summary{font-weight:600;cursor:pointer;color:var(--accent);padding:4px 0}
 .contents{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:12px 0 0}
 .contents a{padding:3px 0}
 .doc table{border-collapse:collapse;margin:12px 0;font-size:14px;background:#fff}
+.doc caption{text-align:left;color:var(--muted);margin-bottom:4px}
 .doc th,.doc td{border:1px solid var(--border);padding:5px 10px;text-align:left;vertical-align:top}
 
 @media (max-width:560px){

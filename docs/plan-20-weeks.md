@@ -107,7 +107,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 13 | GDP and recession data are used before they were published. The GDP "lag" is one month, not one quarter. **Replaced** by `economy.py`, which uses the first published numbers. | 11 |
 | 14 | Political data misses the October to November 2025 shutdown, and changes presidents on January 1 instead of January 20. 70 rows have no values because the file ends in March 2026. **Replaced** by `events.csv`. | 11 |
 | 15 | `cap_calculator.py` has wrong family shares (F4 is 65,000 of 226,000, about 29%, not 10%). It applies the country limit to a whole category, and assumes 140,000 employment visas when FY2026 had 186,317. **Replaced** by `visa_limits.csv`. | 11 |
-| 16 | The methodology describes a different model (12 months of changes) from the one in the code (36 months of levels). | 15 |
+| 16 | The methodology describes a different model (12 months of changes) from the one in the code (36 months of levels). **Fixed:** rewritten, and a test compares its settings with the code. | 15 |
 
 ### Security and upkeep
 
@@ -153,7 +153,7 @@ owner agrees to more. The site will state the true first month for each series.
 
 | Week | Starts | Work | Done when |
 |---|---|---|---|
-| 15 | Apr 12 | Finish the help: reading the bulletin, using the predictor, method, track record, limits, sources, questions. | The method page matches the code |
+| 15 (done) | Apr 12 | Finish the help: reading the bulletin, using the predictor, method, track record, limits, sources, questions. | The method page matches the code |
 | 16 | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
 | 17 | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
 | 18 | May 3 | Fix what they found. Ask an immigration attorney to read the help, if you know one. | No serious problem is open |
@@ -282,6 +282,18 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
 - **The method is frozen.** `tests/test_frozen.py` runs it on made-up bulletins and fails if an answer or a setting changes. It also
   says how to change the method on purpose.
 - The model is made again each October, as in the test. The daily update needs no other data.
+
+**Done in week 15: the help is finished.**
+
+- **The Predictor has its own help page**, at `/help/predictor/`: how to read the answer, how it is made, how good it was, what it
+  can't know, and questions. Only the Predictor links to it until week 16.
+- **The main help page** now also explains how to read the official bulletin, and that some people can use the country where
+  their husband or wife was born.
+- **[methodology.md](methodology.md) is new** and describes the method in the code, with every setting.
+- **Tests keep them true.** They compare the settings with the code, the scores in the help with the reports, and the example in
+  the help with the forecast. The example can only be checked while January 2027 is the latest bulletin.
+- **After a new run of the reports**, copy the new numbers into the help. A test fails until this is done.
+- For week 16: the main help page still says that the site doesn't predict, and must link to the Predictor and its help.
 
 ## If time runs short
 

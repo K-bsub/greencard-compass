@@ -1,6 +1,6 @@
 # References: GreenCard Compass
 
-**Last Updated:** February 2026
+**Last Updated:** December 31, 2026
 
 ---
 
@@ -62,7 +62,7 @@ https://www.brookings.edu/topic/immigration/
 **DavidBellamy/visa_dates** (GitHub)
 Bellamy, D. (n.d.). *Web scraper for US visa bulletins*.
 https://github.com/DavidBellamy/visa_dates
-Python scraper producing CSV datasets for EB categories by country; auto-updated weekly. Used as a reference implementation for this project's scraping pipeline.
+Python scraper producing CSV datasets for EB categories by country; auto-updated weekly. The first version of this project used it as an example.
 
 **sandrotosi/uscis-visa-bulletin** (GitHub)
 Tosi, S. (n.d.). *Extract data from USCIS visa bulletin*.
@@ -76,28 +76,24 @@ https://github.com/hminaya/visa
 
 ## Statistical Methods
 
-**Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M.** (2015). *Time Series Analysis: Forecasting and Control* (5th ed.). Wiley.
-Foundational reference for ARIMA/ARIMAX methodology.
+**Friedman, J. H.** (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189-1232.
+The kind of model that makes the first forecast: many small decision trees.
 
-**Rabiner, L. R.** (1989). A tutorial on hidden Markov models and selected applications in speech recognition. *Proceedings of the IEEE*, 77(2), 257-286.
-Foundational reference for Hidden Markov Model methodology used for regime detection.
+**Kaplan, E. L., & Meier, P.** (1958). Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 53(282), 457-481.
+How waits that have not ended yet are counted.
 
-**hmmlearn** (Python library)
-https://hmmlearn.readthedocs.io
-Python implementation of Hidden Markov Models used in this project.
-
-**statsmodels** (Python library)
-Seabold, S., & Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference*.
-https://www.statsmodels.org
+**scikit-learn** (Python library)
+Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825-2830.
+https://scikit-learn.org
 
 ---
 
 ## Macroeconomic Data
 
-**Federal Reserve Bank of St. Louis - FRED**
-Federal Reserve Bank of St. Louis. (n.d.). *Federal Reserve Economic Data (FRED)*.
-https://fred.stlouisfed.org
-Series used: UNRATE (unemployment), A191RL1Q225SBEA (real GDP growth), USREC (recession indicator).
+**Federal Reserve Bank of St. Louis - ALFRED**
+Federal Reserve Bank of St. Louis. (n.d.). *Archival Federal Reserve Economic Data*.
+https://alfred.stlouisfed.org
+Series tried: UNRATE (unemployment) and GDPC1 (real GDP). The forecasts don't use them.
 
 ---
 

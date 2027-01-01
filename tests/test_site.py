@@ -182,8 +182,61 @@ def test_the_example_in_the_help_is_true(exported):
     assert series["values"][2027 * 12 + 1 - year * 12 - month] == "2014-03-01"
 
 
+HELP = " ".join(re.sub(r"<[^>]+>", " ", PAGES["help/predictor/index.html"]).split())
+
+
+def test_the_example_in_the_predictor_help_is_true(exported):
+    """It is about the January 2027 bulletin, so it can only be checked while that is the latest."""
+    forecast = load(exported / "forecast.json")
+    if forecast["made"] != "2027-01":
+        pytest.skip("The example is from an older bulletin")
+    cutoff = forecast["cutoffs"]["FAD-EB2-IND"]
+    gap = (pd.Timestamp("2015-06-01") - pd.Timestamp("2014-03-01")).days
+    guess = next(i for i, days in enumerate(cutoff["path"]) if days > gap)
+    low, middle, high = forecast["ranges"][guess]
+    month = lambda wait: f"{pd.Timestamp('2027-01-01') + pd.DateOffset(months=wait):%B %Y}"
+    chances = [f"{round(share * 20) * 5}%" for share in (*forecast["chances"][guess], forecast["back"]["FAD-EB2"])]
+    for words in (f"the cutoff needs {guess + 1} months", f"{month(low)} to {month(high)}", f"Half took {middle} months or less",
+                  f"{month(middle)} is the middle", "about {}, {} and {}".format(*chances[:3]),
+                  f"moves back within 1 year: about {chances[3]}", f"1 year ahead: {round(cutoff['off'] / 30.44)} months",
+                  f"less than {low} months, half took {middle} months or less, and 1 in 10 took more than {high} months"):
+        assert words in HELP, words
+
+
+def rows(text):
+    """Every row of the tables in a page of docs/, by its first cell. The later one counts if a name comes twice."""
+    lines = [line.strip("| ").split("|") for line in text.splitlines() if line.startswith("|")]
+    return {first.strip("* "): [cell.strip("* ") for cell in cells] for first, *cells in lines}
+
+
+def table(name):
+    body = re.search(rf'<table id="{name}">.*?<tbody>(.*?)</tbody>', PAGES["help/predictor/index.html"], re.S).group(1)
+    return [re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row) for row in body.split("</tr>") if "<td>" in row]
+
+
+def test_the_scores_in_the_predictor_help_are_those_of_the_reports():
+    model = (ROOT / "docs/model-scores.md").read_text(encoding="utf-8")
+    since = model.split("## Since October 2015")[1].split("**Middle value")[0]
+    header = re.search(r"^\|  \| (.+) \|$", since, re.M).group(1).split(" | ")
+    scores = rows(since)
+    for ahead, ours, still in table("days-off"):
+        assert [ours, still] == [f"{scores[name][header.index(ahead)]} days" for name in ("Pooled model", "No change")]
+
+    waits = rows((ROOT / "docs/wait-scores.md").read_text(encoding="utf-8"))
+    names = ["Final Action Dates", "Dates for Filing", "Made in fiscal year 2022"]
+    assert [cells for _, *cells in table("inside")] == [waits[name][:3] for name in names]
+    given, real = re.match(r"(\d+%), (\d+%)", waits["50% to 75%"][2]).groups()
+    assert f"Where we gave 50% to 75%, only {real} of the dates were reached" in HELP
+
+    risk = rows(model)
+    for kind, words in (("Employment", "we gave {} on average, and it happened {} of the time"), ("Family", "we gave {}, and it happened {} of the time")):
+        cells = risk[f"{kind}, Final Action Dates"]
+        assert words.format(cells[1], cells[3]) in HELP
+
+
 def test_search_engines_may_list_every_page_but_404_and_the_predictor():
     for name, page in PAGES.items():
         # The Predictor joins in week 16, together with its links
-        assert ("noindex" in page) == (name in ("404.html", "predictor/index.html")), name
-        assert "predictor/" not in page or name == "predictor/index.html", name
+        hidden = ("predictor/index.html", "help/predictor/index.html")
+        assert ("noindex" in page) == (name in ("404.html", *hidden)), name
+        assert "predictor/" not in page or name in hidden, name

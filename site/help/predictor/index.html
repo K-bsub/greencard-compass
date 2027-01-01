@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Everything comes from this site: no other server learns who visits -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <!-- Until Launch 2 only the Predictor links here and search engines leave it out -->
+  <meta name="robots" content="noindex">
+  <title>How the Predictor works · GreenCard Compass</title>
+  <meta name="description" content="How to read the Predictor's answer, how it is made, and how good it was on past bulletins.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/LexendDeca.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-header">
+  <a class="logo" href="../../">GreenCard Compass</a>
+  <nav aria-label="Site"><a href="../../">Dates</a><a href="../../predictor/">Predictor</a><a href="../../help/" aria-current="true">Help</a></nav>
+</header>
+<main id="main" class="doc">
+  <h1>How the Predictor works</h1>
+  <nav class="contents" aria-label="On this page">
+    <a href="#use">Use the Predictor</a>
+    <a href="#answer">Read the answer</a>
+    <a href="#method">How it is made</a>
+    <a href="#record">How good it was</a>
+    <a href="#limits">What it can't know</a>
+    <a href="#questions">Questions</a>
+    <a href="#more">More detail</a>
+  </nav>
+
+  <h2 id="use">Use the Predictor</h2>
+  <ol>
+    <li><b>Choose your category and country of birth.</b> Your approval notice shows the category.</li>
+    <li><b>Enter your priority date.</b> It is on your notice from USCIS, Form I-797. The
+      <a href="../#words">main help page</a> explains these words.</li>
+    <li><b>Read both answers.</b> One is for the table that decides when a green card can be approved. The other is for
+      the table that decides when you can apply, in months when USCIS accepts it.</li>
+  </ol>
+
+  <h2 id="answer">Read the answer</h2>
+  <p><b>An example:</b> EB-2, India, with a priority date of June 1, 2015. With the January 2027 bulletin, the answer
+    for Final Action Dates was:</p>
+  <table>
+    <thead><tr><th scope="col">The page says</th><th scope="col">What it means</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">April 2027 to November 2030</th><td>In about 8 of 10 similar waits in the past, the cutoff
+        passed the priority date within a range like this one. About 1 in 10 was sooner, and 1 in 10 was later.</td></tr>
+      <tr><th scope="row">Half took 16 months or less</th><td>May 2028 is the middle. Sooner and later were equally
+        common.</td></tr>
+      <tr><th scope="row">Chance within 1, 2 and 5 years: about 40%, 70% and 95%</th><td>How often similar waits had
+        ended by then.</td></tr>
+      <tr><th scope="row">Chance that the cutoff moves back within 1 year: about 30%</th><td>How often that happened in
+        this category and table in the last 15 years. Months with no visas at all count too.</td></tr>
+      <tr><th scope="row">How far off we were 1 year ahead: 12 months</th><td>For each past month, we forecast where
+        this cutoff would be one year later. On average, the forecast was wrong by 12 months.</td></tr>
+    </tbody>
+  </table>
+  <p>You may also see one of these:</p>
+  <ul>
+    <li><b>Now:</b> your date is already earlier than the cutoff, or there is no cutoff.</li>
+    <li><b>A month "or later":</b> more than 1 in 10 similar waits took over 5 years. We don't give a month that far
+      away.</li>
+    <li><b>Probably more than 5 years:</b> the wait is too long for a useful range.</li>
+    <li><b>No forecast:</b> no visas can be given now, or the cutoff is less than 3 years old.</li>
+  </ul>
+  <p>The range is about the month when the cutoff passes your date. Your approval can come later, because USCIS or the
+    consulate still needs time for your case. And the cutoff can move back before they finish.</p>
+
+  <h2 id="method">How it is made</h2>
+  <ol>
+    <li><b>A model learns from every cutoff since 1991.</b> It looks at how fast a cutoff moved, how long it stopped,
+      how often it moved back, and the time of year. Then it learns what usually came next.</li>
+    <li><b>It makes a first guess.</b> In the example, the model expects that the cutoff needs 18 months.</li>
+    <li><b>We look at how wrong such guesses were.</b> For past guesses of about 18 months, 1 in 10 real waits
+      took less than 3 months, half took 16 months or less, and 1 in 10 took more than 46 months. That gives the
+      range. The chances come from the same waits.</li>
+  </ol>
+  <p>The Predictor is made again with each new bulletin.</p>
+  <p>We also tried the number of people waiting, the yearly visa limits, unemployment, economic growth, shutdowns, and
+    which party governs. None of them made the forecasts better, so the model doesn't use them.</p>
+
+  <h2 id="record">How good it was</h2>
+  <p>We went back to every month since October 2015 and made the forecast again, with only what was known then. These
+    results are from January 2027. The Predictor always shows the newest results for its ranges.</p>
+
+  <h3>Where the cutoff would be</h3>
+  <table id="days-off">
+    <caption>How far off the forecasts were, on average</caption>
+    <thead><tr><th scope="col">How far ahead</th><th scope="col">Our model</th><th scope="col">Assuming no change</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 month</th><td>49 days</td><td>50 days</td></tr>
+      <tr><th scope="row">6 months</th><td>201 days</td><td>234 days</td></tr>
+      <tr><th scope="row">1 year</th><td>315 days</td><td>384 days</td></tr>
+      <tr><th scope="row">2 years</th><td>473 days</td><td>665 days</td></tr>
+      <tr><th scope="row">5 years</th><td>742 days</td><td>1,527 days</td></tr>
+    </tbody>
+  </table>
+  <p>So the model is better for long waits, and hardly better for next month. One year ahead it is still about 10
+    months off.</p>
+
+  <h3>Was the real month inside the range?</h3>
+  <table id="inside">
+    <caption>The goal is 80%</caption>
+    <thead><tr><th scope="col">Ranges</th><th scope="col">Inside</th><th scope="col">Sooner</th><th scope="col">Later</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Final Action Dates</th><td>86%</td><td>4%</td><td>10%</td></tr>
+      <tr><th scope="row">Dates for Filing</th><td>76%</td><td>4%</td><td>19%</td></tr>
+      <tr><th scope="row">Both, made in October 2021 to September 2022</th><td>61%</td><td>2%</td><td>37%</td></tr>
+    </tbody>
+  </table>
+  <p>The last row was the worst year. Many cutoffs then stopped or moved back. When a range is wrong, the real wait
+    is usually longer.</p>
+
+  <h3>Were the chances right?</h3>
+  <ul>
+    <li><b>Within 1 year:</b> about right, or a little too hopeful.</li>
+    <li><b>Within 5 years:</b> too hopeful. Where we gave 50% to 75%, only 45% of the dates were reached.</li>
+    <li><b>Moving back:</b> a little too high. For employment categories in Final Action Dates we gave 38% on average,
+      and it happened 35% of the time. For family categories we gave 15%, and it happened 7% of the time.</li>
+  </ul>
+
+  <h2 id="limits">What it can't know</h2>
+  <ul>
+    <li><b>New laws and rules.</b> A change in the number of visas, or a pause, can make every answer wrong. The model
+      only knows what cutoffs did before.</li>
+    <li><b>How many people are ahead of you.</b> USCIS counts them for employment categories, but these numbers did
+      not help on past data.</li>
+    <li><b>Your own case.</b> It doesn't know if your petition is approved, or if something else delays it.</li>
+  </ul>
+  <p>Don't quit a job, sell a house or book a flight because of an answer here. For decisions about your case, ask an
+    immigration attorney.</p>
+
+  <h2 id="questions">Questions</h2>
+  <h3>Why is the range so wide?</h3>
+  <p>Because cutoffs are hard to predict. They can stop for years or jump by years in one month. A narrower range would
+    look better, but it would be wrong more often.</p>
+  <h3>Why did my answer change?</h3>
+  <p>A new bulletin came out. If the cutoff moved more or less than expected, the answer moves too. Each October the
+    model also learns from one more year.</p>
+  <h3>Why are the two answers different?</h3>
+  <p>They are for two different cutoffs. The one in Dates for Filing is usually later, so your turn to apply usually comes
+    first. It only helps in months when USCIS accepts that table, and the <a href="../#tables">main help page</a>
+    says more about this.</p>
+  <h3>Why do people from different countries get the same answer?</h3>
+  <p>Countries without their own cutoff share one, so they share the forecast too.</p>
+  <h3>Do you save my priority date?</h3>
+  <p>No. Your device finds the answer. The date is not sent to us, and it is not in the address of the page. Your category
+    and country are in the address, so you can save it.</p>
+
+  <h2 id="more">More detail</h2>
+  <p>These pages are on GitHub, with the code:</p>
+  <ul>
+    <li><a href="https://github.com/K-bsub/greencard-compass/blob/main/docs/methodology.md">The method</a>, with every
+      setting</li>
+    <li><a href="https://github.com/K-bsub/greencard-compass/blob/main/docs/wait-scores.md">The scores of the ranges
+      and chances</a></li>
+    <li><a href="https://github.com/K-bsub/greencard-compass/blob/main/docs/model-scores.md">The scores of the model</a>,
+      and of the variables that did not help</li>
+  </ul>
+</main>
+<footer class="site-footer">GreenCard Compass is an independent project. It is not part of any government
+  agency, and it doesn't give legal advice. The dates come from the US State Department's
+  <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>.</footer>
+</body>
+</html>
