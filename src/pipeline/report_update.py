@@ -20,11 +20,13 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from src.models import scorecard
 from src.pipeline.codes import COUNTRIES, EMPLOYMENT, TABLES
 from src.pipeline.filing_charts import CHARTS, KINDS, PAGE, read_charts
 from src.pipeline.load_bulletins import OUTPUT, SERIES, month_name, month_number, read
 
 OFFICIAL = "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html"
+SCORECARD = "https://github.com/K-bsub/greencard-compass/blob/main/docs/scorecard.md"
 BOT = "github-actions[bot]"
 FAILED = "The daily bulletin update failed"
 LATE_AFTER = 25  # day of the month before
@@ -74,7 +76,8 @@ def cells_to_compare(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([first, rest.head(1)]).sort_values(["kind", "table_type"], ascending=[True, False])
 
 
-def new_bulletin(df: pd.DataFrame) -> tuple[str, str]:
+def new_bulletin(df: pd.DataFrame, score: str = "") -> tuple[str, str]:
+    """score: how good last month's forecasts were, in one sentence."""
     name = bulletin_name(month_number(df).max())
     lines = [f"| {TABLES[c.table_type]}, {'employment' if c.kind else 'family'} "
              f"| {_ROWS.get(c.category, c.category)} | {COUNTRIES[c.chargeability]} "
@@ -89,6 +92,7 @@ def new_bulletin(df: pd.DataFrame) -> tuple[str, str]:
         "",
         "- **All five match:** close this issue.",
         "- **One is different:** leave the issue open, and add a comment with the official value.",
+        *(["", f"{score} See the [scorecard]({SCORECARD})."] if score else []),
     ])
 
 
@@ -189,7 +193,7 @@ def report(issues: Issues, succeeded: bool, log: str, run_url: str, today: date)
         return
     df = read(OUTPUT)
     issues.close(lambda title: title == FAILED)
-    issues.open(*new_bulletin(df))
+    issues.open(*new_bulletin(df, scorecard.summary(df, scorecard.saved())))
     late = late_bulletin(df, today, issues.repository)
     issues.close(lambda title: title.endswith(" bulletin is late") and (not late or title != late[0]))
     if late:

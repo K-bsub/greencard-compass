@@ -157,7 +157,7 @@ owner agrees to more. The site will state the true first month for each series.
 | 16 (done) | Apr 19 | Link the predictor. **Launch 2.** Save each month's forecasts so they can be checked later. | The full site is public |
 | 17 (materials ready) | Apr 26 | Ask 5 to 8 people to try it, including someone from India or China with a long wait. | Notes on where they got stuck |
 | 18 | May 3 | Fix what they found. Ask an immigration attorney to read the help, if you know one. | No serious problem is open |
-| 19 | May 10 | Automatic scorecard: last month's forecast against the real date. Practice a failed update and a manual one. | Both recoveries work |
+| 19 (done) | May 10 | Automatic scorecard: last month's forecast against the real date. Practice a failed update and a manual one. | Both recoveries work |
 | 20 | May 17 | Accessibility and speed checks, README, changelog. **Version 1.0.** | A month passes with no work beyond the comparison |
 
 ## The predictor
@@ -306,6 +306,23 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
 
 **Ready in week 17:** [user-test.md](user-test.md) has the invitation, ten tasks with their answers, a notes sheet, and rules for what to
 fix. The tests themselves need you. Notes about people stay out of this public repository.
+
+**Done in week 19, before week 18, because it doesn't depend on the tests with people:**
+
+- **The [scorecard](scorecard.md) makes itself.** With each new bulletin, the daily update compares it with all saved forecasts. The
+  issue "Check the (month) bulletin" says in one sentence how good last month's forecasts were. The first result comes with the
+  February bulletin.
+- **The update was practiced on a copy**, with the real steps and a made-up February bulletin. Only GitHub itself was replaced.
+
+| Practiced | Result |
+|---|---|
+| The source has an unknown category | Nothing saved, and an issue opens |
+| A test fails after the new bulletin was read | Nothing saved, and an issue opens |
+| The next day the source is right | February is saved, and the failure issue closes itself |
+| The source is gone, and the page is saved by hand | February is saved, with exactly the same files |
+
+- **Not practiced:** saving to `main` from GitHub itself. The rules of `main` allow it, but it happens for the first time with the
+  February bulletin.
 
 ## If time runs short
 

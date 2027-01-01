@@ -86,7 +86,7 @@ rate for all.
 - **Months next to each other share the same events.** So the ranges for luck in the reports draw whole fiscal years again and
   again, not single forecasts.
 - **New bulletins are the real test.** [save_forecast.py](../src/pipeline/save_forecast.py) keeps each month's forecasts since January
-  2027 in `data/forecasts/`, and never changes them.
+  2027 in `data/forecasts/`, and never changes them. The [scorecard](scorecard.md) compares them with the real dates.
 
 | Report | What it says |
 |---|---|

@@ -53,6 +53,13 @@ source has the month too, both must agree. The January 2027 page, saved this way
 **The update stops** on an unknown row, country or cell, a missing month, a change to a past bulletin, or a
 saved page that differs from the source.
 
+**If the source stops working,** you can add a bulletin yourself. This was practiced in week 19 with a made-up February bulletin, and
+gave exactly the same files as the normal way:
+
+1. Open the official bulletin in your browser. Press Ctrl+S and choose "Webpage, HTML Only".
+2. On GitHub, open `data/raw/bulletins`, choose **Add file**, then **Upload files**, and commit the page to `main`.
+3. The update starts by itself. After about 5 minutes, look for the issue "Check the (month) bulletin".
+
 **It runs every day on GitHub** (`.github/workflows/update.yml`), and tells you through issues:
 
 | Issue | What to do |

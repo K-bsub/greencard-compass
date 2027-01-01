@@ -111,3 +111,8 @@ def test_the_values_are_written_as_the_bulletin_prints_them(january):
 def test_a_message_from_the_source_stays_in_its_code_block():
     body = failed_update("Traceback\nUnknown row: ```\u0060 @someone\n\n", "https://run")[1]
     assert body.count("```") == 2 and "Unknown row" in body and "Traceback" not in body
+
+
+def test_the_issue_says_how_good_the_forecasts_were(january):
+    assert "[scorecard](" in new_bulletin(january, "Off by 5 days.")[1]
+    assert "scorecard" not in new_bulletin(january)[1]  # nothing to compare yet
