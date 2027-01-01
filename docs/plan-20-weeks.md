@@ -297,6 +297,8 @@ scores are in [model-scores.md](model-scores.md), made by `src/models/pooled.py`
 **Done in week 16: Launch 2.**
 
 - **Every page links to the Predictor**, and search engines may list it. The Dates page opens it with the same category and country.
+- **The Predictor shows pictures**, above the table with the same numbers: the range on a timeline, the chances as dots, and the
+  cutoff's last 10 years with the priority date. `site/pictures.js` draws them.
 - **Each month's forecasts are saved** in `data/forecasts/`, by the daily update. A saved month is never changed, so the record shows
   what people were told. It starts with January 2027, and that file is the same as what the site showed.
 - **The February bulletin is the first real test** of the forecasts, and of saving them automatically.

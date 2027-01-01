@@ -154,7 +154,7 @@ def test_text_can_be_read(text, background):
 @pytest.mark.parametrize("page, script, more", [
     ("index.html", "dates.js", {"table", "category", "country", "years"}),
     ("predictor/index.html", "predictor.js",
-     {f"{table}-{part}" for table in ("FAD", "DFF") for part in ("answer", "why", "now", "facts")} | {"private", "trust"}),
+     {f"{table}-{part}" for table in ("FAD", "DFF") for part in ("answer", "why", "now", "facts", "range", "chances", "path")} | {"private", "trust"}),
 ])
 def test_scripts_use_elements_that_the_page_has(page, script, more):
     page = PAGES[page]

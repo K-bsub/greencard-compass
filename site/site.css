@@ -114,13 +114,31 @@ summary{font-weight:600;cursor:pointer;color:var(--accent);padding:4px 0}
   .choices.three div:nth-child(2){grid-column:auto}
 }
 @media (max-width:420px){.choices.three div:nth-child(n){grid-column:1/-1}}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;align-items:start}
 .pair .card{margin:0}
 .pair .how:not(:empty)~.how{margin-top:8px}
 .facts{margin:12px 0;font-size:14px;border-top:1px solid var(--border)}
 .facts div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--border)}
 .facts dd{margin:0;font-weight:600;text-align:right;flex:none}
 @media (max-width:820px){.pair{grid-template-columns:1fr}}
+.pair .card{min-width:0}
+.pair figure{margin:14px 0}
+.pair h3{font-size:14px;margin:18px 0 6px}
+.pair figcaption{font-size:13px;color:var(--muted)}
+.chart .track{fill:var(--accent-l)}
+.chart .range{fill:var(--accent)}
+.chart .middle{fill:#fff}
+.chart .fan{fill:var(--accent);opacity:.12}
+.chart .goal{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+.chart .name{font-size:12px;font-weight:400;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.chart .name.start{text-anchor:start}
+.dots{display:grid;grid-template-columns:52px 170px 1fr;gap:4px 10px;align-items:center;font-size:14px;margin:6px 0}
+.dots svg{display:block;max-width:100%}
+@media (max-width:420px){.dots{grid-template-columns:48px 150px 1fr;gap:4px 8px;font-size:13px}}
+.dots .full{fill:var(--accent)}
+.dots .empty{fill:var(--accent-l);stroke:var(--current)}
+.dots.back .full{fill:var(--unavailable)}
+.dots.back .empty{fill:#efeee9;stroke:var(--control)}
 
 /* Help */
 .doc{max-width:840px;margin:0 auto;padding:20px 20px 48px}

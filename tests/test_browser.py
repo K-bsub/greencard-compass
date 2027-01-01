@@ -28,6 +28,10 @@ PREDICTOR = "predictor/?category=EB2&country=IND"
 PAGES = [(CHOICES, "#rows tr"), ("help/", None), (PREDICTOR, "#category option"), ("help/predictor/", None)]
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64  # browsers ask for many files at once
+
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -44,7 +48,7 @@ def folder(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def address(folder):
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(folder)))
+    server = Server(("127.0.0.1", 0), partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/"
     server.shutdown()
@@ -313,6 +317,7 @@ def made_up(visit, folder):
         def before(page):
             page.route("**/data/index.json", lambda route: route.fulfill(json=index))
             page.route("**/data/forecast.json", lambda route: route.fulfill(json=forecast))
+            page.route("**/series/FAD-EB2-IND.json", lambda route: route.fulfill(json={"first": "2026-11", "values": ["2012-01-01", "2013-01-01", cutoff]}))
         page = visit(PREDICTOR, ready="#category option", before=before)
         page.locator("#date").fill("2016-01-01")
         return page
@@ -357,6 +362,71 @@ def test_the_chances_that_the_predictor_shows(made_up, cutoff, about, facts):
     rows = page.locator("#FAD-facts div")
     assert [[row.locator("dt").text_content(), row.locator("dd").text_content()] for row in rows.all()] == facts
     assert page.locator("#FAD-facts").is_visible() == bool(facts)
+
+
+@pytest.mark.parametrize("cutoff, about, bar, rows, future", [
+    ("2016-01-01", ABOUT, (1, 2, 5), ["1 year", "2 years", "5 years", "1 year"], True),
+    ("2015-09-01", ABOUT, (3, 20, None), ["1 year", "2 years", "5 years", "1 year"], True),
+    ("2015-05-20", ABOUT, (30, None, None), ["1 year", "2 years", "5 years", "1 year"], True),
+    ("2014-06-01", ABOUT, (None, None, None), ["1 year", "2 years", "5 years", "1 year"], True),
+    ("2010-01-01", ABOUT, (None, None, None), ["1 year"], True),
+    ("2016-01-02", ABOUT, None, ["1 year"], False),
+    ("2015-01-01", None, None, [], None), ("C", None, None, [], None), ("U", ABOUT, None, [], None),
+])
+def test_the_pictures_show_the_same_as_the_words(made_up, cutoff, about, bar, rows, future):
+    page = made_up(cutoff, about)
+    expect(page.locator("#result")).to_be_visible()
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    line, path = page.locator("#FAD-range"), page.locator("#FAD-path")
+    assert line.is_visible() == bool(bar)
+    if bar:
+        low, middle, high = bar
+        box = lambda name: {key: float(line.locator(name).first.get_attribute(key)) for key in ("x", "width")}
+        track = box("rect.track")
+        at = lambda months: pytest.approx(track["x"] + track["width"] * months / 61, abs=0.5)
+        assert line.locator("rect.range").count() == bool(low)
+        assert line.locator("path.range").count() == (high is None)  # the arrow
+        if low:
+            assert box("rect.range")["x"] == at(low)
+            assert sum(box("rect.range").values()) == at(high + 1 if high else 61)
+        assert line.locator("rect.middle").count() == bool(middle)
+        if middle:
+            assert box("rect.middle")["x"] + 1.5 == at(middle + 0.5)
+    shown = page.locator("#FAD-chances .dots")
+    assert [row.locator("span").first.text_content() for row in shown.all()] == rows
+    for row in shown.all():
+        filled = row.locator("circle.full").count() + row.locator("path.full").count() / 2
+        words, percent = re.match(r"(about|less than|more than) (\d+)%", row.locator("span").last.text_content()).groups()
+        assert filled == (0 if words == "less than" else 9.5 if words == "more than" else int(percent) / 10)
+    if future is None:
+        expect(path).to_be_hidden()
+    else:
+        expect(path.locator("svg")).to_be_visible()
+        assert ("Next 5 years" in path.locator("svg").text_content()) == future
+        # The dashed line is under the cutoff only when the turn has come
+        goal, now = float(path.locator(".goal").get_attribute("y1")), float(path.locator(".dot").get_attribute("cy"))
+        assert goal > now if not future else goal <= now
+
+
+def test_the_pictures_fit_the_screen_when_it_turns(visit):
+    page = visit(PREDICTOR, "phone", ready="#category option")
+    page.locator("#date").fill("2016-05-01")
+    expect(page.locator("#FAD-path svg")).to_be_visible()
+    before = float(page.locator("#FAD-path svg").get_attribute("width"))
+    page.set_viewport_size({"width": 700, "height": 375})
+    page.wait_for_function("width => document.querySelector('#FAD-path svg').getAttribute('width') > width + 200", arg=before)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_the_words_stay_when_the_history_does_not_load(visit):
+    page = visit(PREDICTOR, ready="#category option", before=lambda page: page.route("**/series/**", lambda route: route.abort()))
+    page.locator("#date").fill("2016-05-01")
+    expect(page.locator("#FAD-facts")).to_be_visible()
+    expect(page.locator("#FAD-range svg")).to_be_visible()
+    page.wait_for_timeout(300)
+    expect(page.locator("#FAD-path")).to_be_hidden()
+    assert visit.errors and all("Failed to load resource" in error for error in visit.errors)
+    visit.errors.clear()
 
 
 @pytest.mark.parametrize("speed, words", [

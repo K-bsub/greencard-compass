@@ -6,7 +6,7 @@ const SVG="http://www.w3.org/2000/svg";
 const MARGIN={top:12,right:14,bottom:28},STRIP=8,GAP=6;
 const STEPS=[1,3,6,12,24,60,120];  // months between two labels of an axis
 
-function draw(parent,name,attributes={},text){
+export function draw(parent,name,attributes={},text){
   const element=document.createElementNS(SVG,name);
   for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
   if(text!==undefined)element.textContent=text;
@@ -15,17 +15,17 @@ function draw(parent,name,attributes={},text){
 }
 
 /** Months to label between two months, at most `most` of them, on round years where possible */
-function ticks(first,last,most){
+export function ticks(first,last,most){
   const step=STEPS.find(s=>(last-first)/s<=most)??240;
   const months=[];
   for(let m=Math.ceil(first/step)*step;m<=last;m+=step)months.push(m);
   const years=step>=12;
   return {months,label:m=>years?String(Math.floor(m/12)):shortMonth(m),width:years?28:54};
 }
-const monthOf=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()};
+export const monthOf=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()};
 
 /** Neighboring months with the same letter, as [letter, first index, index after the last] */
-function letterRuns(values){
+export function letterRuns(values){
   const runs=[];
   values.forEach((value,i)=>{
     if(value!=="C"&&value!=="U")return;
