@@ -3,7 +3,8 @@
 For week 17 of the [plan](plan-20-weeks.md). The goal is to find where people get stuck, not to hear if they like the site.
 
 **This repository is public. Don't put names, priority dates or notes about a person in it.** Keep notes in the folder
-`user-test-notes/`. Git ignores it, so it stays on your computer.
+`user-test-notes/`. Git ignores it, so it never goes to GitHub. If the project is in OneDrive, OneDrive still
+copies it to your private account.
 
 ## Who to ask
 
